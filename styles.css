@@ -88,7 +88,13 @@ select.lang option { color: var(--ink); background: #fff; }
   select.lang { padding-inline: 8px 22px; font-size: 13px; }
   html[dir="rtl"] select.lang { padding-inline: 8px 22px; }
 }
-@media (max-width: 380px) { .hdr-end .btn { display: none; } }
+/* phones: the header keeps wordmark, language and menu; "Private viewing" moves to the top of the menu */
+.nav .nav-cta { display: none; }
+@media (max-width: 520px) {
+  .hdr-end > .btn { display: none; }
+  .nav .nav-cta { display: flex; margin: 10px 0 6px; border: 0; justify-content: center; font-size: 16px; }
+}
+@media (max-width: 760px) { .band-label { font-size: 58px; } }
 
 /* ---------- film ---------- */
 .film { position: relative; height: 700vh; background: var(--ink); }
