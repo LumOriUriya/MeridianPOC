@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#0B1638" />
+  <title>MERIDIAN</title>
+  <meta name="description" content="" />
+  <meta property="og:title" content="MERIDIAN" />
+  <meta property="og:image" content="img/og.jpg" />
+  <script>
+    // language: ?lang= → saved choice → browser languages → English; direction, motion and the display-font preload follow
+    (function () {
+      var L = ["he", "en", "ru", "ar"], h = document.documentElement;
+      var q = new URLSearchParams(location.search).get("lang"), s = null, m = null;
+      try { s = localStorage.getItem("siteLang"); m = localStorage.getItem("siteMotion"); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""])
+        .map(function (x) { x = String(x).slice(0, 2).toLowerCase(); return x === "iw" ? "he" : x; })
+        .filter(function (x) { return L.indexOf(x) >= 0; })[0];
+      var l = [q, s, nav, "en"].filter(function (x) { return L.indexOf(x) >= 0; })[0];
+      if (q && L.indexOf(q) >= 0) try { localStorage.setItem("siteLang", q); } catch (e) {}
+      h.lang = l; h.dir = (l === "he" || l === "ar") ? "rtl" : "ltr";
+      h.dataset.motion = m || (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on");
+      var f = { he: "FrankRuhlLibre-300-hebrew", ar: "NotoNaskhArabic-400-arabic", ru: "CormorantGaramond-300-cyrillic", en: "CormorantGaramond-300-latin" }[l];
+      var k = document.createElement("link"); k.rel = "preload"; k.as = "font"; k.type = "font/woff2"; k.crossOrigin = "anonymous"; k.href = "fonts/" + f + ".woff2";
+      document.head.appendChild(k);
+    })();
+  </script>
+  <link rel="preload" as="image" href="img/s1-1920.webp" imagesrcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" imagesizes="max(100vw, 177.78vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/s1-m720.webp" imagesrcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" imagesizes="max(100vw, 56.25vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261218a" />
+  <link rel="stylesheet" href="styles.css?v=20261218a" />
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+  <header class="hdr" id="hdr">
+    <a class="mark" href="#main" aria-label="MERIDIAN" lang="en" dir="ltr">MERIDIAN</a>
+    <nav class="nav" id="nav" data-ta="aria-label:mainNav" aria-label="Main">
+      <a href="#residences" data-t="navRes">Residences</a>
+      <a href="#residence" data-t="navPlan">The plan</a>
+      <a href="#amenities" data-t="navAmen">Amenities</a>
+      <a class="nav-signin" href="admin.html" data-t="signin">Sign in</a>
+    </nav>
+    <div class="hdr-end">
+      <label class="sr-only" for="langTop" data-t="langLabel">Language</label>
+      <select class="lang" id="langTop"></select>
+      <a class="signin" href="admin.html" data-t="signin">Sign in</a>
+      <a class="btn btn-warm" href="#viewing" data-t="cta">Private viewing</a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" data-ta="aria-label:menu" aria-label="Menu"><i></i><i></i></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- THE FILM: one continuous camera move, scrubbed by scroll -->
+    <section class="film" id="film" aria-labelledby="h1">
+      <div class="stage" id="stage">
+        <div class="vis" aria-hidden="true">
+          <canvas class="frames" id="frames"></canvas>
+          <picture class="still on" data-k="1">
+            <source media="(max-aspect-ratio: 1/1)" srcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" sizes="max(100vw, 56.25vh)" />
+            <img src="img/s1-1920.webp" srcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" sizes="max(100vw, 177.78vh)" alt="" fetchpriority="high" decoding="async" width="3840" height="2160" />
+          </picture>
+          <picture class="still" data-k="2"><img alt="" decoding="async" width="3840" height="2160" /></picture>
+          <picture class="still" data-k="3"><img alt="" decoding="async" width="3840" height="2160" /></picture>
+          <picture class="still" data-k="4"><img alt="" decoding="async" width="3840" height="2160" /></picture>
+          <picture class="still" data-k="5"><img alt="" decoding="async" width="3840" height="2160" /></picture>
+          <picture class="still" data-k="6"><img alt="" decoding="async" width="3840" height="2160" /></picture>
+          <div class="scrim"></div>
+          <div class="texts">
+            <div class="stxt on" data-k="1"><p class="disp" data-t="s1"></p><p class="cap" data-t="c1"></p></div>
+            <div class="stxt" data-k="2"><p class="disp" data-t="s2"></p><p class="cap" data-t="c2"></p></div>
+            <div class="stxt" data-k="3"><p class="disp" data-t="s3"></p><p class="cap" data-t="c3"></p></div>
+            <div class="stxt" data-k="4"><p class="disp" data-t="s4"></p><p class="cap" data-t="c4"></p></div>
+            <div class="stxt" data-k="5"><p class="disp" data-t="s5"></p><p class="cap" data-t="c5"></p></div>
+            <div class="stxt" data-k="6"><p class="disp" data-t="s6"></p><p class="cap" data-t="c6"></p></div>
+          </div>
+          <div class="gcard" data-k="2"><p class="gc-a" data-t="card2a"></p><p class="gc-b" data-t="card2b"></p></div>
+          <div class="gcard stats" data-k="3">
+            <dl>
+              <div><dt data-t="st1l"></dt><dd data-t="st1"></dd></div>
+              <div><dt data-t="st2l"></dt><dd data-t="st2"></dd></div>
+              <div><dt data-t="st3l"></dt><dd data-t="st3"></dd></div>
+              <div><dt data-t="st4l"></dt><dd data-t="st4"></dd></div>
+            </dl>
+          </div>
+          <div class="loader" id="loader"><span class="ld-n" id="ldN">000</span><span class="ld-line"><i id="ldBar"></i></span></div>
+        </div>
+        <nav class="dots" id="dots" data-ta="aria-label:stagesNav" aria-label="Tour stages">
+          <span class="rail"><i id="railFill"></i></span>
+          <ol></ol>
+        </nav>
+      </div>
+
+      <!-- the same six stages as text (screen readers; and the visible sequence when motion is off) -->
+      <ol class="seq" id="seq">
+        <li data-k="1"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" sizes="100vw" /><img src="img/s1-1920.webp" srcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" sizes="100vw" data-ta="alt:a1" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
+          <div class="seq-t"><h1 class="disp" id="h1" data-t="s1"></h1><p class="cap" data-t="c1"></p></div></li>
+        <li data-k="2"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s2-m720.webp 720w, img/s2-m1215.webp 1215w" sizes="100vw" /><img src="img/s2-1920.webp" srcset="img/s2-1920.webp 1920w, img/s2-3840.webp 3840w" sizes="100vw" data-ta="alt:a2" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
+          <div class="seq-t"><h2 class="disp" data-t="s2"></h2><p class="cap" data-t="c2"></p><p class="cap"><span data-t="card2a"></span>, <span data-t="card2b"></span></p></div></li>
+        <li data-k="3"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s3-m720.webp 720w, img/s3-m1215.webp 1215w" sizes="100vw" /><img src="img/s3-1920.webp" srcset="img/s3-1920.webp 1920w, img/s3-3840.webp 3840w" sizes="100vw" data-ta="alt:a3" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
+          <div class="seq-t"><h2 class="disp" data-t="s3"></h2><p class="cap" data-t="c3"></p></div></li>
+        <li data-k="4"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s4-m720.webp 720w, img/s4-m1215.webp 1215w" sizes="100vw" /><img src="img/s4-1920.webp" srcset="img/s4-1920.webp 1920w, img/s4-3840.webp 3840w" sizes="100vw" data-ta="alt:a4" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
+          <div class="seq-t"><h2 class="disp" data-t="s4"></h2><p class="cap" data-t="c4"></p></div></li>
+        <li data-k="5"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s5-m720.webp 720w, img/s5-m1215.webp 1215w" sizes="100vw" /><img src="img/s5-1920.webp" srcset="img/s5-1920.webp 1920w, img/s5-3840.webp 3840w" sizes="100vw" data-ta="alt:a5" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
+          <div class="seq-t"><h2 class="disp" data-t="s5"></h2><p class="cap" data-t="c5"></p></div></li>
+        <li data-k="6"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s6-m720.webp 720w, img/s6-m1215.webp 1215w" sizes="100vw" /><img src="img/s6-1920.webp" srcset="img/s6-1920.webp 1920w, img/s6-3840.webp 3840w" sizes="100vw" data-ta="alt:a6" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
+          <div class="seq-t"><h2 class="disp" data-t="s6"></h2><p class="cap" data-t="c6"></p></div></li>
+      </ol>
+    </section>
+
+    <!-- FLOOR PICKER -->
+    <section class="pick" id="residences" aria-labelledby="hPick">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="hPick" data-t="pickH"></h2>
+          <p data-t="pickP"></p>
+        </div>
+        <div class="pick-grid">
+          <div class="tower">
+            <img src="img/tower-648.webp" srcset="img/tower-648.webp 648w, img/tower-1296.webp 1296w" sizes="(max-width: 760px) 70vw, 34vw" data-ta="alt:towerAlt" alt="" width="1296" height="2160" loading="lazy" decoding="async" />
+            <svg id="towerSvg" viewBox="0 0 1296 2160" aria-hidden="true" focusable="false"></svg>
+          </div>
+          <ul class="groups" id="groups" data-ta="aria-label:pickList" aria-label="Residence groups"></ul>
+          <div class="panel" id="panel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE RESIDENCE: the model, with the tour's rooms in order -->
+    <section class="res" id="residence" aria-labelledby="hRes">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="hRes" data-t="resH"></h2>
+          <p data-t="resP"></p>
+        </div>
+        <div class="res-grid">
+          <div class="model">
+            <img src="img/s3-1920.webp" srcset="img/s3-1920.webp 1920w, img/s3-3840.webp 3840w" sizes="(max-width: 900px) 100vw, 66vw" data-ta="alt:resAlt" alt="" width="3840" height="2160" loading="lazy" decoding="async" />
+            <span class="hs" data-n="1" style="--x:47%;--y:47%" aria-hidden="true">1</span>
+            <span class="hs" data-n="2" style="--x:56%;--y:34%" aria-hidden="true">2</span>
+            <span class="hs" data-n="3" style="--x:26%;--y:32%" aria-hidden="true">3</span>
+            <span class="hs" data-n="4" style="--x:37%;--y:68%" aria-hidden="true">4</span>
+          </div>
+          <ol class="legend" id="legend">
+            <li data-n="1"><span class="num" aria-hidden="true">1</span><div><h3 data-t="r1"></h3><p data-t="r1p"></p></div></li>
+            <li data-n="2"><span class="num" aria-hidden="true">2</span><div><h3 data-t="r2"></h3><p data-t="r2p"></p></div></li>
+            <li data-n="3"><span class="num" aria-hidden="true">3</span><div><h3 data-t="r3"></h3><p data-t="r3p"></p></div></li>
+            <li data-n="4"><span class="num" aria-hidden="true">4</span><div><h3 data-t="r4"></h3><p data-t="r4p"></p></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- AMENITIES -->
+    <section class="amen" id="amenities" aria-labelledby="hAmen">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="hAmen" data-t="amenH"></h2>
+          <p data-t="amenP"></p>
+        </div>
+      </div>
+      <figure class="amen-wide">
+        <img src="img/s7-1920.webp" srcset="img/s7-1920.webp 1920w, img/s7-3840.webp 3840w" sizes="100vw" data-ta="alt:m7a" alt="" width="3840" height="2160" loading="lazy" decoding="async" />
+        <figcaption class="wrap"><h3 data-t="m7"></h3><p data-t="m7p"></p></figcaption>
+      </figure>
+      <div class="wrap amen-pair">
+        <figure class="tall t1">
+          <div class="tall-img"><img src="img/s8-1920.webp" srcset="img/s8-1920.webp 1920w, img/s8-3840.webp 3840w" sizes="(max-width: 760px) 190vw, 90vw" data-ta="alt:m8a" alt="" width="3840" height="2160" loading="lazy" decoding="async" /></div>
+          <figcaption><h3 data-t="m8"></h3><p data-t="m8p"></p></figcaption>
+        </figure>
+        <figure class="tall t2">
+          <div class="tall-img"><img src="img/s9-1920.webp" srcset="img/s9-1920.webp 1920w, img/s9-3840.webp 3840w" sizes="(max-width: 760px) 190vw, 90vw" data-ta="alt:m9a" alt="" width="3840" height="2160" loading="lazy" decoding="async" /></div>
+          <figcaption><h3 data-t="m9"></h3><p data-t="m9p"></p></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- PRIVATE VIEWING -->
+    <section class="view" id="viewing" aria-labelledby="hView">
+      <div class="wrap view-grid">
+        <div class="sec-head">
+          <h2 id="hView" data-t="viewH"></h2>
+          <p data-t="viewP"></p>
+        </div>
+        <form class="form" id="form" novalidate>
+          <div class="f">
+            <label for="fName" data-t="fName"></label>
+            <input id="fName" name="name" autocomplete="name" required maxlength="120" aria-describedby="eName" />
+            <p class="err" id="eName"></p>
+          </div>
+          <div class="f">
+            <label for="fEmail" data-t="fEmail"></label>
+            <input id="fEmail" name="email" type="email" autocomplete="email" required maxlength="200" dir="ltr" aria-describedby="eEmail" />
+            <p class="err" id="eEmail"></p>
+          </div>
+          <div class="f half">
+            <label for="fDate" data-t="fDate"></label>
+            <input id="fDate" name="date" type="date" />
+          </div>
+          <div class="f half">
+            <label for="fType" data-t="fType"></label>
+            <select id="fType" name="residence"></select>
+          </div>
+          <div class="f">
+            <label for="fMsg" data-t="fMsg"></label>
+            <textarea id="fMsg" name="message" rows="4" maxlength="2000"></textarea>
+          </div>
+          <div class="f check">
+            <input id="fConsent" name="consent" type="checkbox" required aria-describedby="eConsent" />
+            <label for="fConsent" id="consentLabel"></label>
+            <p class="err" id="eConsent"></p>
+          </div>
+          <button class="btn btn-ink" id="fSend" type="submit" data-t="fSend"></button>
+          <p class="status" id="fStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <div class="wrap ftr-grid">
+      <p class="mark" lang="en" dir="ltr">MERIDIAN</p>
+      <p class="ftr-demo" data-t="ftDemo"></p>
+      <ul class="ftr-links">
+        <li><a href="accessibility.html" data-t="a11yLink"></a></li>
+        <li><a href="privacy.html" data-t="privLink"></a></li>
+        <li><a href="admin.html" data-t="signin"></a></li>
+        <li><button class="linkbtn" id="motionBtn" type="button"></button></li>
+      </ul>
+      <div class="ftr-lang">
+        <label for="langFoot" data-t="langLabel"></label>
+        <select class="lang" id="langFoot"></select>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js?v=20261218a"></script>
+  <script src="i18n.js?v=20261218a"></script>
+  <script src="app.js?v=20261218a"></script>
+  <script src="film.js?v=20261218a"></script>
+</body>
+</html>
