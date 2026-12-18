@@ -17,11 +17,12 @@
   // ---------- loading: clip 1 first (with the 0-100 loader), then the rest in idle time ----------
   const ldN = document.getElementById("ldN"), ldBar = document.getElementById("ldBar"), loader = document.getElementById("loader");
   let queue = [], active = 0, gen = 0, c1Done = 0, p2kind = "";
-  function load(k, c, f) {
+  function load(k, c, f, tries = 0) {
     return new Promise((res) => {
-      const im = new Image(); im.decoding = "async"; im.src = url(k, c, f);
+      const im = new Image(); im.decoding = "async"; im.src = url(k, c, f) + (tries ? "?r=" + tries : "");
       const ok = () => { store[k][c][f] = im; res(true); };
-      im.decode ? im.decode().then(ok, () => (im.complete && im.naturalWidth ? ok() : res(false))) : (im.onload = ok, im.onerror = () => res(false));
+      const fail = () => (tries < 3 ? setTimeout(() => load(k, c, f, tries + 1).then(res), 400 * (tries + 1)) : res(false)); // a CDN hiccup (503) is retried
+      im.decode ? im.decode().then(ok, () => (im.complete && im.naturalWidth ? ok() : fail())) : (im.onload = ok, im.onerror = fail);
     });
   }
   function pump() {
@@ -35,13 +36,15 @@
       active++;
       load(q.k, q.c, q.f).then(() => {
         active--; if (g !== gen) return;
-        if (q.c === 1 && q.k === kind) { c1Done++; progress(); }
+        if (q.first && q.k === kind) { c1Done++; progress(); }
         dirty = true; pump();
       });
     }
   }
+  // the loader counts every other frame of clip 1 (enough to scrub smoothly); the in-between frames follow at once
+  const FIRST = Math.ceil(N / 2);
   function progress() {
-    const p = Math.min(100, Math.round((c1Done / N) * 100));
+    const p = Math.min(100, Math.round((c1Done / FIRST) * 100));
     ldN.textContent = pad(p); ldBar.style.width = p + "%";
     if (p >= 100 && p2kind !== kind) {
       p2kind = kind; loader.classList.add("done");
@@ -50,7 +53,10 @@
   }
   function phase1() {
     gen++; queue = []; c1Done = 0;
-    for (let f = 1; f <= N; f++) { if (store[kind][1][f]) c1Done++; else queue.push({ k: kind, c: 1, f, p: f }); }
+    for (let f = 1; f <= N; f++) {
+      const first = f % 2 === 1;
+      if (store[kind][1][f]) { if (first) c1Done++; } else queue.push({ k: kind, c: 1, f, p: first ? f : 200 + f, first });
+    }
     progress(); pump();
   }
   function phase2() {
