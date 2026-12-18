@@ -26,13 +26,19 @@ window.TOWER = { w: 1296, h: 2160, base: 2050, roof: 190, crown: 176, floors: 52
 // Scroll film: 5 clips x 121 frames (24 fps). film/d = 1920x1080 desktop, film/m = 1080x1920 phone (framed on the subject).
 // cam (desktop only): per clip [frame, zoom, shiftX toward inline-end (share of viewport width), shiftY (share of height)].
 // It moves the tower and the model away from the stage text; the edges are extended from the frame's own edge pixels.
+// A 5th element 1 makes shiftX physical (not mirrored in RTL) and a share of the free slack: -1 = frame flush with the right edge.
+// A 5th element 2: zoom is the frame width as a share of the viewport width (so every aspect gets the same framing) and shiftX is
+// a share of the slack toward inline-end (1 = frame flush with the inline-start edge), so the edges are never extended.
+// side: holds whose text side is set by the photo, in every language (l / r). Frames come in packs: film/<d|m>/c<n><a|b>.bin
+// (a = odd frames, b = even), each the frames' own webp files back to back, so the whole film is 10 requests.
 window.FILM = {
   clips: 5, frames: 121, hold: 0.4, vh: { d: 700, m: 600 },
   cam: {
     1: [[1, 1, 0, 0], [75, 1, 0, 0], [121, 1, 0.16, 0]],
     2: [[1, 1, 0.16, 0], [36, 1, 0.16, 0], [95, 0.74, 0.1, -0.06], [121, 0.74, 0.1, -0.06]],
     3: [[1, 0.74, 0.1, -0.06], [14, 0.74, 0.1, -0.06], [50, 1, 0, 0], [121, 1, 0, 0]],
-    4: [[1, 1, 0, 0], [121, 1, 0, 0]],
-    5: [[1, 1, 0, 0], [70, 1, 0, 0], [121, 1.3, 0.217, -0.05]], // hold 6: the tub moves clear of the stage text
+    4: [[1, 1, 0, 0], [50, 1, 0, 0], [121, 1.2, -1, 0, 1]], // hold 5: the bed moves left, clear of the text over the window
+    5: [[1, 1.2, -1, 0, 1], [14, 1.2, -1, 0, 1], [60, 1, 0, 0], [70, 1, 0, 0], [121, 1.44, 1, -0.05, 2]], // hold 6: the tub moves clear of the stage text
   },
+  side: { 4: "l", 5: "r" },
 };

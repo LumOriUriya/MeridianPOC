@@ -11,60 +11,93 @@
   const store = { d: [], m: [] }; // store[kind][clip][frame] = HTMLImageElement once decoded
   for (const k of ["d", "m"]) for (let c = 1; c <= C; c++) store[k][c] = new Array(N + 1);
   const pad = (n) => String(n).padStart(3, "0");
-  const url = (k, c, f) => `film/${k}/c${c}_${pad(f)}.webp`;
+  const packUrl = (k, c, t) => `film/${k}/c${c}${t}.bin`;
   const ss = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
-  // ---------- loading: clip 1 first (with the 0-100 loader), then the rest in idle time ----------
+  // ---------- loading: 10 packs per kind (c<n>a = odd frames, c<n>b = even). Clip 1's odd frames drive the 0-100 loader ----------
   const ldN = document.getElementById("ldN"), ldBar = document.getElementById("ldBar"), loader = document.getElementById("loader");
-  let queue = [], active = 0, gen = 0, c1Done = 0, p2kind = "";
-  function load(k, c, f, tries = 0) {
-    return new Promise((res) => {
-      const im = new Image(); im.decoding = "async"; im.src = url(k, c, f) + (tries ? "?r=" + tries : "");
-      const ok = () => { store[k][c][f] = im; res(true); };
-      const fail = () => (tries < 3 ? setTimeout(() => load(k, c, f, tries + 1).then(res), 400 * (tries + 1)) : res(false)); // a CDN hiccup (503) is retried
-      im.decode ? im.decode().then(ok, () => (im.complete && im.naturalWidth ? ok() : fail())) : (im.onload = ok, im.onerror = fail);
-    });
+  let queue = [], active = 0, gen = 0, p2kind = "";
+  const busy = new Set();
+  const FIRST = Math.ceil(N / 2); // frames in c1a
+  // frames are decoded a few at a time, in arrival order (clip 1's loader frames first); a failed decode is retried
+  const dq = []; let dActive = 0;
+  function decode(k, c, f, bytes) { dq.push({ k, c, f, bytes, tries: 0 }); dpump(); }
+  function dpump() {
+    while (dActive < 6 && dq.length) {
+      // the visitor's clip first; within it the frames a hold shows and every 6th frame, so a fast scroll never lands on a gap
+      const at = cur.clip + 1; let best = 0, bd = 1e9;
+      for (let j = 0; j < dq.length; j++) {
+        const q = dq[j], d = (q.k === kind ? 0 : 1e6) + ((q.c === 1 && q.f % 2 && !p2kind) || q.f === 1 || q.f === N ? 0 : 1000 + Math.abs(q.c - at) * 1000 + (q.f % 6 === 1 ? 0 : 300)) + q.f;
+        if (d < bd) { bd = d; best = j; }
+      }
+      const q = dq.splice(best, 1)[0];
+      if (store[q.k][q.c][q.f]) continue;
+      dActive++;
+      const u = URL.createObjectURL(new Blob([q.bytes], { type: "image/webp" })), im = new Image();
+      im.decoding = "async"; im.src = u;
+      const end = (good) => {
+        dActive--; URL.revokeObjectURL(u);
+        if (good) { store[q.k][q.c][q.f] = im; dirty = true; if (q.c === 1 && q.f % 2 && q.k === kind) progress(); }
+        else if (q.tries++ < 3) setTimeout(() => { dq.push(q); dpump(); }, 300 * q.tries);
+        dpump();
+      };
+      (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(() => end(true), () => end(im.complete && im.naturalWidth > 0));
+    }
+  }
+  // stream one pack and decode each webp as soon as its bytes are in (RIFF size at bytes 4-7, little endian)
+  async function fetchPack(k, c, t) {
+    const res = await fetch(packUrl(k, c, t));
+    if (!res.ok) throw new Error(res.status);
+    const rd = res.body.getReader();
+    let buf = new Uint8Array(1 << 22), len = 0, pos = 0, i = 0;
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (value) {
+        if (len + value.length > buf.length) { const nb = new Uint8Array(Math.max(buf.length * 2, len + value.length)); nb.set(buf.subarray(0, len)); buf = nb; }
+        buf.set(value, len); len += value.length;
+        while (len - pos >= 8) {
+          const size = (buf[pos + 4] | (buf[pos + 5] << 8) | (buf[pos + 6] << 16) | (buf[pos + 7] << 24)) + 8;
+          if (len - pos < size) break;
+          const f = t === "a" ? 2 * i + 1 : 2 * i + 2;
+          if (!store[k][c][f]) decode(k, c, f, buf.slice(pos, pos + size));
+          pos += size; i++;
+        }
+      }
+      if (done) break;
+    }
+    if (pos !== len || i !== (t === "a" ? FIRST : N - FIRST)) throw new Error("short pack");
   }
   function pump() {
     const g = gen;
-    while (active < 6 && queue.length) {
-      // nearest clip to the visitor first
+    while (active < (p2kind === kind ? 2 : 1) && queue.length) { // the loader's pack alone first
+      // the clip nearest the visitor first, odd frames before even
       let best = 0, bd = 1e9;
-      for (let i = 0; i < queue.length; i++) { const q = queue[i], d = Math.abs(q.c - (cur.clip + 1)) * 1000 + q.p; if (d < bd) { bd = d; best = i; } }
-      const q = queue.splice(best, 1)[0];
-      if (store[q.k][q.c][q.f]) continue;
-      active++;
-      load(q.k, q.c, q.f).then(() => {
-        active--; if (g !== gen) return;
-        if (q.first && q.k === kind) { c1Done++; progress(); }
-        dirty = true; pump();
+      for (let j = 0; j < queue.length; j++) { const q = queue[j], d = q.first ? -1 : Math.abs(q.c - (cur.clip + 1)) * 2 + (q.t === "b"); if (d < bd) { bd = d; best = j; } }
+      const q = queue.splice(best, 1)[0], id = q.k + q.c + q.t;
+      if (busy.has(id)) continue;
+      busy.add(id); active++;
+      const run = (tries) => fetchPack(q.k, q.c, q.t).then(() => true, () => (tries < 3 ? new Promise((r) => setTimeout(r, 500 * (tries + 1))).then(() => run(tries + 1)) : false)); // a CDN hiccup is retried
+      run(0).then((ok) => {
+        active--; if (!ok) busy.delete(id);
+        if (g !== gen) return;
+        pump();
       });
     }
   }
-  // the loader counts every other frame of clip 1 (enough to scrub smoothly); the in-between frames follow at once
-  const FIRST = Math.ceil(N / 2);
+  function c1Done() { let n = 0; for (let f = 1; f <= N; f += 2) if (store[kind][1][f]) n++; return n; }
   function progress() {
-    const p = Math.min(100, Math.round((c1Done / FIRST) * 100));
+    const p = Math.min(100, Math.round((c1Done() / FIRST) * 100));
     ldN.textContent = pad(p); ldBar.style.width = p + "%";
     if (p >= 100 && p2kind !== kind) {
       p2kind = kind; loader.classList.add("done");
-      (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => phase2(), { timeout: 1200 });
+      (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => loadStills(), { timeout: 1200 });
+      pump();
     }
   }
   function phase1() {
-    gen++; queue = []; c1Done = 0;
-    for (let f = 1; f <= N; f++) {
-      const first = f % 2 === 1;
-      if (store[kind][1][f]) { if (first) c1Done++; } else queue.push({ k: kind, c: 1, f, p: first ? f : 200 + f, first });
-    }
+    gen++; queue = [];
+    for (let c = 1; c <= C; c++) for (const t of ["a", "b"]) if (!busy.has(kind + c + t)) queue.push({ k: kind, c, t, first: c === 1 && t === "a" });
     progress(); pump();
-  }
-  function phase2() {
-    loadStills();
-    const k = kind;
-    // every 6th frame of each clip first (so a fast scroll never lands on an empty clip), then the rest
-    for (let c = 2; c <= C; c++) for (let f = 1; f <= N; f++) if (!store[k][c][f]) queue.push({ k, c, f, p: (f % 6 === 1 || f === N) ? f : 1000 + f });
-    pump();
   }
 
   // ---------- 4K stills (s1 is in the HTML for LCP; s2-s6 are set after clip 1) ----------
@@ -81,20 +114,25 @@
   }
 
   // ---------- camera (desktop): zoom + shift away from the stage text ----------
+  // a keyframe as [zoom, shiftX in px, shiftY share]
+  function kf(a) {
+    const base = Math.max(vw, vh * 16 / 9), z = a[4] === 2 ? Math.max(1, (a[1] * vw) / base) : a[1], slack = (base * z - vw) / 2;
+    return [z, a[4] ? a[2] * slack * (a[4] === 2 ? dir : 1) : a[2] * vw * dir, a[3]];
+  }
   function cam(c, f) {
     if (kind === "m") return [1, 0, 0];
     const k = F.cam[c];
     for (let i = 0; i < k.length - 1; i++) {
       const a = k[i], b = k[i + 1];
-      if (f >= a[0] && f <= b[0]) { const t = ss((f - a[0]) / Math.max(1, b[0] - a[0])); return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * t); }
+      if (f >= a[0] && f <= b[0]) { const t = ss((f - a[0]) / Math.max(1, b[0] - a[0])), A = kf(a), B = kf(b); return A.map((v, j) => v + (B[j] - v) * t); }
     }
-    return k[k.length - 1].slice(1);
+    return kf(k[k.length - 1]);
   }
   function rect(c, f) {
     const W = vw, H = vh, ar = kind === "m" ? 9 / 16 : 16 / 9;
     const [z, ox, oy] = cam(c, f);
     let w = Math.max(W, H * ar), h = w / ar; w *= z; h *= z;
-    return { x: (W - w) / 2 + ox * W * dir, y: (H - h) / 2 + oy * H, w, h };
+    return { x: (W - w) / 2 + ox, y: (H - h) / 2 + oy * H, w, h };
   }
   // hold k (1..6) shows the frame where clip k-1 ends (hold 1: where clip 1 starts)
   const holdFrame = (k) => (k === 1 ? [1, 1] : [k - 1, N]);
@@ -121,8 +159,12 @@
     for (let d = 0; d < N; d++) { if (f - d >= 1 && a[f - d]) return [a[f - d], f - d]; if (f + d <= N && a[f + d]) return [a[f + d], f + d]; }
     return null;
   }
-  function draw(c, f) {
+  function draw(c, f, k) {
     let hit = nearest(c, f);
+    if (k && (!hit || hit[1] !== f)) { // a hold whose exact frame is not decoded yet: its own 4K still is the same picture
+      const sim = stills[k - 1].querySelector("img");
+      if (sim.complete && sim.naturalWidth) hit = [sim, "s" + k];
+    }
     if (!hit) { // nothing of this clip yet: the neighbour clip's touching frame
       const alt = f < N / 2 && c > 1 ? nearest(c - 1, N) : c < C ? nearest(c + 1, 1) : null;
       if (!alt) return; hit = alt;
@@ -130,7 +172,7 @@
     const [im, ff] = hit, key = kind + c + "_" + ff + "_" + vw + "x" + vh;
     if (key === lastKey) return;
     lastKey = key;
-    const r = rect(c, ff), s = dpr, X = r.x * s, Y = r.y * s, Wd = r.w * s, Hd = r.h * s, CW = cv.width, CH = cv.height;
+    const r = rect(c, typeof ff === "string" ? f : ff), s = dpr, X = r.x * s, Y = r.y * s, Wd = r.w * s, Hd = r.h * s, CW = cv.width, CH = cv.height;
     const iw = im.naturalWidth, ih = im.naturalHeight;
     // where the shifted / zoomed frame leaves the stage uncovered, extend its own edge pixels (seamless on sky and cobalt)
     if (X > 0) ctx.drawImage(im, 0, 0, 1, ih, 0, Y, X + 1, Hd);
@@ -182,6 +224,7 @@
   function setHold(k) {
     if (k === shownHold) return;
     shownHold = k; stage.classList.toggle("moving", k === 0);
+    const sd = kind === "d" && F.side[k]; if (sd) stage.dataset.side = sd; else if (k) delete stage.dataset.side;
     stills.forEach((p, i) => p.classList.toggle("on", i + 1 === k));
     texts.forEach((t, i) => t.classList.toggle("on", i + 1 === k));
     cards.forEach((c) => c.classList.toggle("on", +c.dataset.k === k));
@@ -197,7 +240,7 @@
     let c, f;
     if (cur.hold) { [c, f] = holdFrame(cur.hold); setHold(cur.hold); }
     else { c = cur.clip + 1; f = 1 + Math.round(ss(cur.p) * (N - 1)); setHold(0); }
-    draw(c, f);
+    draw(c, f, cur.hold);
     railFill.style.height = (Math.min(1, Math.max(0, sy / total)) * 100).toFixed(2) + "%";
     requestAnimationFrame(frame);
   }
@@ -215,7 +258,7 @@
     clearTimeout(rt);
     rt = setTimeout(() => {
       const k = portrait.matches ? "m" : "d";
-      if (k !== kind) { kind = k; lastKey = ""; if (stillsSet) loadStills(); phase1(); }
+      if (k !== kind) { kind = k; lastKey = ""; if (stillsSet) loadStills(); phase1(); const h = shownHold; shownHold = -1; setHold(h); }
       size();
     }, 120);
   });

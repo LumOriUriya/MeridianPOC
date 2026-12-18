@@ -109,8 +109,20 @@ select.lang option { color: var(--ink); background: #fff; }
 /* local gradient on the text side only (bottom, inline-start); the photo itself is never dimmed */
 .scrim { transition: opacity .3s var(--ease); position: absolute; inset-block-end: 0; inset-inline-start: 0; width: 68%; height: 62%; background: radial-gradient(ellipse 100% 100% at 0% 100%, rgba(11, 22, 56, .80) 0%, rgba(11, 22, 56, .55) 38%, rgba(11, 22, 56, 0) 72%); pointer-events: none; }
 html[dir="rtl"] .scrim { background: radial-gradient(ellipse 100% 100% at 100% 100%, rgba(11, 22, 56, .80) 0%, rgba(11, 22, 56, .55) 38%, rgba(11, 22, 56, 0) 72%); }
-.texts { position: absolute; inset-inline-start: max(var(--gut), calc((100vw - var(--max)) / 2)); inset-block-end: 9vh; width: min(36vw, 620px); }
-.stxt { position: absolute; inset-inline-start: 0; bottom: 0; width: 100%; opacity: 0; transform: translateY(8px); transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s .3s; visibility: hidden; color: #F4F1EA; }
+/* desktop: holds 4 and 5 take the side the photo leaves free, in every language (hold 4: sofa on the right -> text left; hold 5: bed centre-left -> text right over the window) */
+.stage[data-side="l"] .scrim { left: 0; right: auto; background: radial-gradient(ellipse 100% 100% at 0% 100%, rgba(11, 22, 56, .80) 0%, rgba(11, 22, 56, .55) 38%, rgba(11, 22, 56, 0) 72%); }
+.stage[data-side="r"] .scrim { right: 0; left: auto; width: 56%; background: radial-gradient(ellipse 100% 100% at 100% 100%, rgba(11, 22, 56, .80) 0%, rgba(11, 22, 56, .55) 38%, rgba(11, 22, 56, 0) 72%); }
+@media not all and (max-aspect-ratio: 1/1) {
+  .stxt.side-l { left: var(--g); right: auto; width: min(30vw, 500px); text-align: left; }
+  html[dir="rtl"] .stxt.side-l { left: calc(var(--g) + 44px); }
+  .stxt.side-r { right: calc(var(--g) + 44px); left: auto; width: min(28vw, 470px); text-align: right; }
+  html[dir="rtl"] .stxt.side-r { right: var(--g); }
+  .stxt.side-r .cap { margin-inline-start: auto; }
+  html[dir="rtl"] .stxt.side-l .cap { margin-inline-start: auto; }
+  .stxt[data-k="6"] { width: min(28vw, 440px); }
+}
+.texts { position: absolute; inset: 0; pointer-events: none; --g: max(var(--gut), calc((100vw - var(--max)) / 2)); }
+.stxt { position: absolute; inset-inline-start: var(--g); bottom: 9vh; width: min(36vw, 620px); opacity: 0; transform: translateY(8px); transition: opacity .3s var(--ease), transform .3s var(--ease), visibility 0s .3s; visibility: hidden; color: #F4F1EA; }
 .stxt.on { opacity: 1; transform: none; visibility: visible; transition: opacity .3s var(--ease), transform .3s var(--ease); }
 .stxt .disp { color: rgba(244, 241, 234, .96); text-shadow: 0 1px 24px rgba(11, 22, 56, .35); }
 .stxt .cap { margin-top: 18px; color: rgba(244, 241, 234, .92); font-size: 15px; max-width: 40ch; }
@@ -142,7 +154,7 @@ html[dir="rtl"] .loader { direction: rtl; }
 @media (max-aspect-ratio: 1/1) {
   .scrim { width: 100%; height: 46%; background: linear-gradient(to top, rgba(11, 22, 56, .86) 0%, rgba(11, 22, 56, .6) 45%, rgba(11, 22, 56, 0) 100%); }
   html[dir="rtl"] .scrim { background: linear-gradient(to top, rgba(11, 22, 56, .86) 0%, rgba(11, 22, 56, .6) 45%, rgba(11, 22, 56, 0) 100%); }
-  .texts { inset-inline: var(--gut) 56px; width: auto; inset-block-end: max(7vh, 52px); }
+  .stxt { inset-inline: var(--gut) 56px; width: auto; bottom: max(7vh, 52px); }
   .stxt .cap { font-size: 14px; margin-top: 12px; }
   .gcard { inset-inline-end: 56px; inset-block: 84px auto; padding: 14px 16px; }
   .gc-a, .stats dd { font-size: 24px; }
