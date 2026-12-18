@@ -31,8 +31,8 @@
   <link rel="preload" as="image" href="img/s1-1920.webp" imagesrcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" imagesizes="max(100vw, 177.78vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="preload" as="image" href="img/s1-m720.webp" imagesrcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" imagesizes="max(100vw, 56.25vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261218d" />
-  <link rel="stylesheet" href="styles.css?v=20261218d" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261218e" />
+  <link rel="stylesheet" href="styles.css?v=20261218e" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -72,12 +72,12 @@
           <picture class="still" data-k="6"><img alt="" decoding="async" width="3840" height="2160" /></picture>
           <div class="scrim"></div>
           <div class="texts">
-            <div class="stxt on" data-k="1"><p class="disp" data-t="s1"></p><p class="cap" data-t="c1"></p></div>
-            <div class="stxt" data-k="2"><p class="disp" data-t="s2"></p><p class="cap" data-t="c2"></p></div>
-            <div class="stxt" data-k="3"><p class="disp" data-t="s3"></p><p class="cap" data-t="c3"></p></div>
-            <div class="stxt side-l" data-k="4"><p class="disp" data-t="s4"></p><p class="cap" data-t="c4"></p></div>
-            <div class="stxt side-r" data-k="5"><p class="disp" data-t="s5"></p><p class="cap" data-t="c5"></p></div>
-            <div class="stxt" data-k="6"><p class="disp" data-t="s6"></p><p class="cap" data-t="c6"></p></div>
+            <div class="stxt on" data-k="1"><p class="disp" data-t="s1"></p><p class="cap" data-t="c1"></p><ul class="mat"><li data-t="mt1_1"></li><li data-t="mt1_2"></li><li data-t="mt1_3"></li></ul></div>
+            <div class="stxt" data-k="2"><p class="disp" data-t="s2"></p><p class="cap" data-t="c2"></p><ul class="mat"><li data-t="mt2_1"></li><li data-t="mt2_2"></li><li data-t="mt2_3"></li></ul></div>
+            <div class="stxt" data-k="3"><p class="disp" data-t="s3"></p><p class="cap" data-t="c3"></p><ul class="mat"><li data-t="mt3_1"></li><li data-t="mt3_2"></li><li data-t="mt3_3"></li></ul></div>
+            <div class="stxt side-l" data-k="4"><p class="disp" data-t="s4"></p><p class="cap" data-t="c4"></p><ul class="mat"><li data-t="mt4_1"></li><li data-t="mt4_2"></li><li data-t="mt4_3"></li></ul></div>
+            <div class="stxt side-r" data-k="5"><p class="disp" data-t="s5"></p><p class="cap" data-t="c5"></p><ul class="mat"><li data-t="mt5_1"></li><li data-t="mt5_2"></li><li data-t="mt5_3"></li></ul></div>
+            <div class="stxt" data-k="6"><p class="disp" data-t="s6"></p><p class="cap" data-t="c6"></p><ul class="mat"><li data-t="mt6_1"></li><li data-t="mt6_2"></li><li data-t="mt6_3"></li></ul></div>
           </div>
           <div class="gcard" data-k="2"><p class="gc-a" data-t="card2a"></p><p class="gc-b" data-t="card2b"></p></div>
           <div class="gcard stats" data-k="3">
@@ -90,6 +90,14 @@
           </div>
           <div class="loader" id="loader"><span class="ld-n" id="ldN">000</span><span class="ld-line"><i id="ldBar"></i></span></div>
         </div>
+        <nav class="chap" id="chap" data-ta="aria-label:chapNav" aria-label="Chapters"><ol></ol></nav>
+        <div class="ctasheet" id="ctaSheet" role="region" aria-labelledby="ctaH">
+          <button class="cta-x" id="ctaX" type="button" data-ta="aria-label:ctaClose" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+          <p class="cta-eye" data-t="ctaEye"></p>
+          <h2 class="cta-h" id="ctaH" data-t="ctaH"></h2>
+          <p class="cta-p" data-t="ctaP"></p>
+          <a class="btn btn-warm cta-go" href="#viewing" data-t="ctaBtn"></a>
+        </div>
         <nav class="dots" id="dots" data-ta="aria-label:stagesNav" aria-label="Tour stages">
           <span class="rail"><i id="railFill"></i></span>
           <ol></ol>
@@ -99,17 +107,17 @@
       <!-- the same six stages as text (screen readers; and the visible sequence when motion is off) -->
       <ol class="seq" id="seq">
         <li data-k="1"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" sizes="100vw" /><img src="img/s1-1920.webp" srcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" sizes="100vw" data-ta="alt:a1" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h1 class="disp" id="h1" data-t="s1"></h1><p class="cap" data-t="c1"></p></div></li>
+          <div class="seq-t"><h1 class="disp" id="h1" data-t="s1"></h1><p class="cap" data-t="c1"></p><ul class="mat"><li data-t="mt1_1"></li><li data-t="mt1_2"></li><li data-t="mt1_3"></li></ul></div></li>
         <li data-k="2"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s2-m720.webp 720w, img/s2-m1215.webp 1215w" sizes="100vw" /><img src="img/s2-1920.webp" srcset="img/s2-1920.webp 1920w, img/s2-3840.webp 3840w" sizes="100vw" data-ta="alt:a2" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s2"></h2><p class="cap" data-t="c2"></p><p class="cap"><span data-t="card2a"></span>, <span data-t="card2b"></span></p></div></li>
+          <div class="seq-t"><h2 class="disp" data-t="s2"></h2><p class="cap" data-t="c2"></p><ul class="mat"><li data-t="mt2_1"></li><li data-t="mt2_2"></li><li data-t="mt2_3"></li></ul><p class="cap"><span data-t="card2a"></span>, <span data-t="card2b"></span></p></div></li>
         <li data-k="3"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s3-m720.webp 720w, img/s3-m1215.webp 1215w" sizes="100vw" /><img src="img/s3-1920.webp" srcset="img/s3-1920.webp 1920w, img/s3-3840.webp 3840w" sizes="100vw" data-ta="alt:a3" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s3"></h2><p class="cap" data-t="c3"></p></div></li>
+          <div class="seq-t"><h2 class="disp" data-t="s3"></h2><p class="cap" data-t="c3"></p><ul class="mat"><li data-t="mt3_1"></li><li data-t="mt3_2"></li><li data-t="mt3_3"></li></ul></div></li>
         <li data-k="4"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s4-m720.webp 720w, img/s4-m1215.webp 1215w" sizes="100vw" /><img src="img/s4-1920.webp" srcset="img/s4-1920.webp 1920w, img/s4-3840.webp 3840w" sizes="100vw" data-ta="alt:a4" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s4"></h2><p class="cap" data-t="c4"></p></div></li>
+          <div class="seq-t"><h2 class="disp" data-t="s4"></h2><p class="cap" data-t="c4"></p><ul class="mat"><li data-t="mt4_1"></li><li data-t="mt4_2"></li><li data-t="mt4_3"></li></ul></div></li>
         <li data-k="5"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s5-m720.webp 720w, img/s5-m1215.webp 1215w" sizes="100vw" /><img src="img/s5-1920.webp" srcset="img/s5-1920.webp 1920w, img/s5-3840.webp 3840w" sizes="100vw" data-ta="alt:a5" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s5"></h2><p class="cap" data-t="c5"></p></div></li>
+          <div class="seq-t"><h2 class="disp" data-t="s5"></h2><p class="cap" data-t="c5"></p><ul class="mat"><li data-t="mt5_1"></li><li data-t="mt5_2"></li><li data-t="mt5_3"></li></ul></div></li>
         <li data-k="6"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s6-m720.webp 720w, img/s6-m1215.webp 1215w" sizes="100vw" /><img src="img/s6-1920.webp" srcset="img/s6-1920.webp 1920w, img/s6-3840.webp 3840w" sizes="100vw" data-ta="alt:a6" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s6"></h2><p class="cap" data-t="c6"></p></div></li>
+          <div class="seq-t"><h2 class="disp" data-t="s6"></h2><p class="cap" data-t="c6"></p><ul class="mat"><li data-t="mt6_1"></li><li data-t="mt6_2"></li><li data-t="mt6_3"></li></ul></div></li>
       </ol>
     </section>
 
@@ -183,6 +191,8 @@
     <!-- PRIVATE VIEWING -->
     <section class="view" id="viewing" aria-labelledby="hView">
       <div class="wrap view-grid">
+        <figure class="view-img"><img src="img/s2-1920.webp" srcset="img/s2-1920.webp 1920w, img/s2-3840.webp 3840w" sizes="(max-width: 900px) 100vw, 50vw" alt="" width="3840" height="2160" loading="lazy" decoding="async" /></figure>
+        <div class="view-body">
         <div class="sec-head">
           <h2 id="hView" data-t="viewH"></h2>
           <p data-t="viewP"></p>
@@ -218,6 +228,7 @@
           <button class="btn btn-ink" id="fSend" type="submit" data-t="fSend"></button>
           <p class="status" id="fStatus" role="status" aria-live="polite"></p>
         </form>
+        </div>
       </div>
     </section>
   </main>
@@ -239,9 +250,9 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261218d"></script>
-  <script src="i18n.js?v=20261218d"></script>
-  <script src="app.js?v=20261218d"></script>
-  <script src="film.js?v=20261218d"></script>
+  <script src="data.js?v=20261218e"></script>
+  <script src="i18n.js?v=20261218e"></script>
+  <script src="app.js?v=20261218e"></script>
+  <script src="film.js?v=20261218e"></script>
 </body>
 </html>

@@ -32,7 +32,10 @@ window.TOWER = { w: 1296, h: 2160, base: 2050, roof: 190, crown: 176, floors: 52
 // side: holds whose text side is set by the photo, in every language (l / r). Frames come in packs: film/<d|m>/c<n><a|b>.bin
 // (a = odd frames, b = even), each the frames' own webp files back to back, so the whole film is 10 requests.
 window.FILM = {
-  clips: 5, frames: 121, hold: 0.4, vh: { d: 700, m: 600 },
+  clips: 5, frames: 121, hold: 0.4, end: 0.6, vh: { d: 760, m: 660 },
+  mCross: [2, 3], // phone: these clips become a crossfade between their two stills
+  // Slot for the arrival sequence (terrace pool, glass doors, living room, wooden doors): add its stills as holds and its
+  // clips as packs, raise clips, add their cam rows, chapter names (ch<k>) and material lines (mt<k>_1..3); film.js follows.
   cam: {
     1: [[1, 1, 0, 0], [75, 1, 0, 0], [121, 1, 0.16, 0]],
     2: [[1, 1, 0.16, 0], [36, 1, 0.16, 0], [95, 0.74, 0.1, -0.06], [121, 0.74, 0.1, -0.06]],

@@ -1,11 +1,12 @@
 // MERIDIAN scroll film: a pinned canvas scrubbed by scroll, one rAF loop, a 4K still at each of the six holds.
-// Timeline (per section): hold 1, clip 1, hold 2, clip 2 ... clip 5, hold 6. Each hold is 40vh; the clips share the rest.
+// Timeline (per section): hold 1, clip 1, hold 2, clip 2 ... clip 5, hold 6, then the CTA sheet over the last still.
+// Each hold is 40vh, the CTA end F.end vh; the clips share the rest.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
   const root = document.getElementById("film"), stage = document.getElementById("stage");
   const cv = document.getElementById("frames"), ctx = cv.getContext("2d", { alpha: false });
   const stills = [...root.querySelectorAll(".still")], texts = [...root.querySelectorAll(".stxt")], cards = [...root.querySelectorAll(".gcard")];
-  const N = F.frames, C = F.clips, dir = I.rtl ? -1 : 1;
+  const N = F.frames, C = F.clips, H = C + 1, dir = I.rtl ? -1 : 1; // H holds: add a still + a clip in data.js and index.html to lengthen the film
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
   let kind = portrait.matches ? "m" : "d";
   const store = { d: [], m: [] }; // store[kind][clip][frame] = HTMLImageElement once decoded
@@ -96,7 +97,7 @@
   }
   function phase1() {
     gen++; queue = [];
-    for (let c = 1; c <= C; c++) for (const t of ["a", "b"]) if (!busy.has(kind + c + t)) queue.push({ k: kind, c, t, first: c === 1 && t === "a" });
+    for (let c = 1; c <= C; c++) for (const t of ["a", "b"]) if (!busy.has(kind + c + t) && !(kind === "m" && F.mCross.includes(c))) queue.push({ k: kind, c, t, first: c === 1 && t === "a" });
     progress(); pump();
   }
 
@@ -159,7 +160,25 @@
     for (let d = 0; d < N; d++) { if (f - d >= 1 && a[f - d]) return [a[f - d], f - d]; if (f + d <= N && a[f + d]) return [a[f + d], f + d]; }
     return null;
   }
+  // phone: some clips are replaced by a slow crossfade between their two 4K stills (the abstract moves read as empty at 390 px)
+  function crossfade(c, f) {
+    const A = stills[c - 1].querySelector("img"), B = stills[c].querySelector("img");
+    if (!(A.complete && A.naturalWidth)) return false;
+    const key = "x" + c + "_" + f + "_" + vw + "x" + vh;
+    if (key === lastKey) return true;
+    lastKey = key;
+    const u = (f - 1) / (N - 1), t = ss((u - 0.38) / 0.24), r = rect(c, f), s = dpr; // a slow push on each still, a short dissolve between
+    const put = (im, z, a) => {
+      const w = r.w * z * s, h = r.h * z * s;
+      ctx.globalAlpha = a; ctx.drawImage(im, (r.x + r.w / 2) * s - w / 2, (r.y + r.h / 2) * s - h / 2, w, h);
+    };
+    put(A, 1 + 0.06 * u, 1);
+    if (t > 0 && B.complete && B.naturalWidth) put(B, 1.06 - 0.06 * u, t);
+    ctx.globalAlpha = 1;
+    return true;
+  }
   function draw(c, f, k) {
+    if (kind === "m" && !k && F.mCross.includes(c) && crossfade(c, f)) return;
     let hit = nearest(c, f);
     if (k && (!hit || hit[1] !== f)) { // a hold whose exact frame is not decoded yet: its own 4K still is the same picture
       const sim = stills[k - 1].querySelector("img");
@@ -187,18 +206,19 @@
   }
 
   // ---------- timeline ----------
-  let total = 1, holdPx = 1, clipPx = 1, top0 = 0;
+  let total = 1, holdPx = 1, clipPx = 1, endPx = 0, top0 = 0;
   function layout() {
     top0 = root.getBoundingClientRect().top + window.scrollY;
     total = Math.max(1, root.offsetHeight - vh);
-    holdPx = F.hold * vh; clipPx = Math.max(1, (total - 6 * holdPx) / C);
+    holdPx = F.hold * vh; endPx = F.end * vh; clipPx = Math.max(1, (total - H * holdPx - endPx) / C);
     placeDots();
   }
-  const holdStart = (k) => (k - 1) * (holdPx + clipPx); // k = 1..6
+  const holdStart = (k) => (k - 1) * (holdPx + clipPx); // k = 1..H
   function locate(y) {
     let t = Math.min(total, Math.max(0, y));
-    for (let k = 1; k <= 6; k++) {
-      if (t < holdPx || k === 6) return { hold: k, clip: Math.max(0, k - 2), p: 1 };
+    for (let k = 1; k <= H; k++) {
+      if (k === H) return { hold: k, clip: k - 2, p: 1, end: t > holdPx * 0.7 };
+      if (t < holdPx) return { hold: k, clip: Math.max(0, k - 2), p: 1 };
       t -= holdPx;
       if (t < clipPx) return { hold: 0, clip: k - 1, p: t / clipPx };
       t -= clipPx;
@@ -207,7 +227,8 @@
 
   // ---------- stage indicator ----------
   const dotsOl = root.querySelector(".dots ol"), railFill = document.getElementById("railFill");
-  dotsOl.innerHTML = [1, 2, 3, 4, 5, 6].map((k) => `<li><button type="button" data-k="${k}" aria-label="${I.t("stageN", { n: k, t: I.t("s" + k) }).replace(/"/g, "&quot;")}"></button></li>`).join("");
+  const ks = Array.from({ length: H }, (_, i) => i + 1);
+  dotsOl.innerHTML = ks.map((k) => `<li><button type="button" data-k="${k}" aria-label="${I.t("stageN", { n: k, t: I.t("s" + k) }).replace(/"/g, "&quot;")}"></button></li>`).join("");
   const dotBtns = [...dotsOl.querySelectorAll("button")];
   function placeDots() {
     const h = dotsOl.clientHeight - 24;
@@ -217,6 +238,40 @@
     const b = e.target.closest("button"); if (!b) return;
     const k = +b.dataset.k;
     window.scrollTo({ top: top0 + holdStart(k) + holdPx / 2, behavior: "smooth" });
+  });
+
+  // ---------- chapter bar (named chapters, the current one lit) ----------
+  const chapOl = document.querySelector("#chap ol");
+  chapOl.innerHTML = ks.map((k) => `<li><button type="button" data-k="${k}"><span class="ch-n">${pad(k).slice(1)}</span><span class="ch-t">${I.t("ch" + k)}</span></button></li>`).join("");
+  const chapBtns = [...chapOl.querySelectorAll("button")];
+  chapOl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) window.scrollTo({ top: top0 + holdStart(+b.dataset.k) + holdPx / 2, behavior: "smooth" }); });
+  let shownChap = 0;
+  function setChap(k) {
+    if (k === shownChap) return; shownChap = k;
+    chapBtns.forEach((b, i) => { b.parentNode.classList.toggle("on", i + 1 === k); i + 1 === k ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
+  }
+
+  // ---------- word-by-word headline reveal (stagger fitted so every headline lands in under 600 ms) ----------
+  texts.forEach((t) => {
+    const d = t.querySelector(".disp"), words = d.textContent.trim().split(/\s+/);
+    const step = Math.min(60, 220 / Math.max(1, words.length - 1));
+    d.innerHTML = words.map((w, i) => `<span class="w" style="--d:${Math.round(i * step)}ms">${w.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>`).join(" ");
+  });
+
+  // ---------- CTA sheet on the last frame ----------
+  const sheet = document.getElementById("ctaSheet");
+  let ctaOn = false, ctaClosed = false;
+  function setCta(on) {
+    if (!on) ctaClosed = false;
+    on = on && !ctaClosed;
+    if (on === ctaOn) return; ctaOn = on;
+    stage.classList.toggle("cta", on); sheet.classList.toggle("on", on);
+  }
+  document.getElementById("ctaX").addEventListener("click", () => { ctaClosed = true; setCta(true); chapBtns[H - 1].focus(); });
+  sheet.querySelector(".cta-go").addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("viewing").scrollIntoView({ behavior: html.dataset.motion === "off" ? "auto" : "smooth" });
+    setTimeout(() => document.getElementById("fName").focus({ preventScroll: true }), 650);
   });
 
   // ---------- one rAF loop ----------
@@ -238,8 +293,9 @@
     if (Math.abs(target - sy) < 0.5) sy = target;
     cur = locate(sy);
     let c, f;
-    if (cur.hold) { [c, f] = holdFrame(cur.hold); setHold(cur.hold); }
-    else { c = cur.clip + 1; f = 1 + Math.round(ss(cur.p) * (N - 1)); setHold(0); }
+    if (cur.hold) { [c, f] = holdFrame(cur.hold); setHold(cur.hold); setChap(cur.hold); }
+    else { c = cur.clip + 1; f = 1 + Math.round(ss(cur.p) * (N - 1)); setHold(0); setChap(cur.p < 0.5 ? c : c + 1); }
+    setCta(!!cur.end);
     draw(c, f, cur.hold);
     railFill.style.height = (Math.min(1, Math.max(0, sy / total)) * 100).toFixed(2) + "%";
     requestAnimationFrame(frame);
