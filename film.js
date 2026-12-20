@@ -2,7 +2,8 @@
 // Timeline (per section): hold 1, clip 1, hold 2, clip 2 ... clip 5, hold 6, then the CTA sheet over the last still.
 // Each hold is F.hold vh (short: most scroll is moving footage), the CTA end F.end vh; the clips share the rest.
 // At every hold a living loop (film/loop/h<k>-<d|m>.mp4) plays inside the hold's still, so the scene never freezes:
-// every hold is a AI video image-to-video loop of its 4K still (start = end frame, last 10 frames blended into the first), cut by tools/kloop.py.
+// every hold is a AI video image-to-video loop of its 4K still (start = end frame, last 10 frames blended into the first), cut by tools/kloop.py;
+// hold 6 (bath, 2026-12-20) is its still with real steam (free Pexels footage, CREDITS.md), tools/steam_loop.py.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
   const root = document.getElementById("film"), stage = document.getElementById("stage");
@@ -131,7 +132,7 @@
         v.addEventListener("playing", () => { if (i + 1 === liveK) v.classList.add("live"); });
         p.appendChild(v); vids[i] = v;
       }
-      const src = `film/loop/h${i + 1}-${kind}.mp4`;
+      const src = `film/loop/h${i + 1}-${kind}.mp4?v=6`;
       if (v.dataset.src !== src) { v.dataset.src = src; v.src = src; v.classList.remove("live"); }
     });
   }
