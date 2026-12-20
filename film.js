@@ -3,6 +3,7 @@
 // Each hold is F.hold vh (short: most scroll is moving footage), the CTA end F.end vh; the clips share the rest.
 // At every hold a living loop (film/loop/h<k>-<d|m>.mp4) plays inside the hold's still, so the scene never freezes:
 // every hold is a AI video image-to-video loop of its 4K still (start = end frame, last 10 frames blended into the first), cut by tools/kloop.py;
+// hold 1 (the hero) plays the whole film instead (film/loop/hero-<d|m>.mp4, tools/hero_film.py).
 // hold 6 (bath, 2026-12-20) is its still with real steam (free Pexels footage, CREDITS.md), tools/steam_loop.py.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
@@ -132,7 +133,10 @@
         v.addEventListener("playing", () => { if (i + 1 === liveK) v.classList.add("live"); });
         p.appendChild(v); vids[i] = v;
       }
-      const src = `film/loop/h${i + 1}-${kind}.mp4?v=6`;
+      // hold 1 = the hero (2026-12-20): the whole film as one continuous video (all five AI video chapters + the hold loops,
+      // crossfaded, looping back to frame 0 = still 1), so the opening screen is full moving footage with no scroll
+      const src = i === 0 ? `film/loop/hero-${kind}.mp4?v=7` : `film/loop/h${i + 1}-${kind}.mp4?v=6`;
+      if (i === 0) v.poster = `film/loop/hero-${kind}.jpg?v=7`;
       if (v.dataset.src !== src) { v.dataset.src = src; v.src = src; v.classList.remove("live"); }
     });
   }
@@ -145,6 +149,9 @@
     try { v.currentTime = 0; } catch (e) {}
     const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
   }
+  // autoplay blocked (low-power mode, data saver): the first touch, click or key starts the live loop
+  const kick = () => { const v = vids[liveK - 1]; if (v && v.paused && html.dataset.motion !== "off") { const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+  ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, kick, { passive: true }));
   function stopLoops() { liveK = 0; vids.forEach((v) => { v.pause(); v.classList.remove("live"); }); }
 
   // ---------- camera (desktop): zoom + shift away from the stage text ----------

@@ -17,6 +17,8 @@
 
   // ---------- motion switch (persisted; defaults to off under prefers-reduced-motion) ----------
   const mb = $("motionBtn");
+  const hp = $("heroPlay");
+  if (hp) hp.addEventListener("click", () => { if (html.dataset.motion === "off") mb.click(); window.scrollTo({ top: 0, behavior: "instant" }); });
   const mLabel = () => (mb.textContent = t(html.dataset.motion === "off" ? "motionOn" : "motionOff"));
   mb.onclick = () => {
     html.dataset.motion = html.dataset.motion === "off" ? "on" : "off";

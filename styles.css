@@ -439,3 +439,8 @@ html[dir="rtl"] .f select { background-position: left 4px center; }
 .mp-r { color: var(--warm); font-weight: 500; }
 @media (max-aspect-ratio: 1/1) { .miniplan { top: 114px; width: 150px; padding: 6px 6px 8px; } .mp-l { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { .mp-dot::after { animation: none; } .mp-dot { transition: none; } }
+
+/* motion off / reduced motion: the hero shows its poster with a play button that turns the film on */
+.heroplay { display: none; }
+html[data-motion="off"] .heroplay { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; min-height: 44px; padding: 10px 20px; border: 1px solid rgba(244, 241, 234, .85); border-radius: 999px; background: rgba(11, 22, 56, .55); color: #F4F1EA; font: inherit; font-size: 15px; cursor: pointer; }
+html[data-motion="off"] .heroplay:hover { background: rgba(11, 22, 56, .8); }
