@@ -2,7 +2,7 @@
 // Timeline (per section): hold 1, clip 1, hold 2, clip 2 ... clip 5, hold 6, then the CTA sheet over the last still.
 // Each hold is F.hold vh (short: most scroll is moving footage), the CTA end F.end vh; the clips share the rest.
 // At every hold a living loop (film/loop/h<k>-<d|m>.mp4) plays inside the hold's still, so the scene never freezes:
-// hold 1 is a seamless AI video loop of the hero still, holds 2-6 ping-pong the last 1.5 s of the arriving clip from its last frame.
+// every hold is a AI video image-to-video loop of its 4K still (start = end frame, last 10 frames blended into the first), cut by tools/kloop.py.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
   const root = document.getElementById("film"), stage = document.getElementById("stage");
