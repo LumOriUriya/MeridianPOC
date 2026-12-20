@@ -1,6 +1,8 @@
 // MERIDIAN scroll film: a pinned canvas scrubbed by scroll, one rAF loop, a 4K still at each of the six holds.
 // Timeline (per section): hold 1, clip 1, hold 2, clip 2 ... clip 5, hold 6, then the CTA sheet over the last still.
-// Each hold is 40vh, the CTA end F.end vh; the clips share the rest.
+// Each hold is F.hold vh (short: most scroll is moving footage), the CTA end F.end vh; the clips share the rest.
+// At every hold a living loop (film/loop/h<k>-<d|m>.mp4) plays inside the hold's still, so the scene never freezes:
+// hold 1 is a seamless AI video loop of the hero still, holds 2-6 ping-pong the last 1.5 s of the arriving clip from its last frame.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
   const root = document.getElementById("film"), stage = document.getElementById("stage");
@@ -112,7 +114,37 @@
       im.src = kind === "m" ? `img/s${n}-m1215.webp` : `img/s${n}-1920.webp`;
     });
     placeStills();
+    vids.forEach((v) => { if (v.preload !== "auto") { v.preload = "auto"; v.load(); } });
   }
+
+  // ---------- living hold loops ----------
+  const vids = [];
+  let liveK = 0;
+  function makeVids() {
+    stills.forEach((p, i) => {
+      let v = vids[i];
+      if (!v) {
+        v = document.createElement("video");
+        v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+        v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+        v.className = "loopv"; v.preload = i === 0 || stillsSet ? "auto" : "none";
+        v.addEventListener("playing", () => { if (i + 1 === liveK) v.classList.add("live"); });
+        p.appendChild(v); vids[i] = v;
+      }
+      const src = `film/loop/h${i + 1}-${kind}.mp4`;
+      if (v.dataset.src !== src) { v.dataset.src = src; v.src = src; v.classList.remove("live"); }
+    });
+  }
+  function playLoop(k) {
+    vids.forEach((v, i) => { if (i + 1 !== k && !v.paused) { v.pause(); } if (i + 1 !== k) v.classList.remove("live"); });
+    liveK = k;
+    const v = vids[k - 1];
+    if (!v || html.dataset.motion === "off") return;
+    // the loop starts on the hold's own frame, so it takes over from the still without a jump
+    try { v.currentTime = 0; } catch (e) {}
+    const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+  }
+  function stopLoops() { liveK = 0; vids.forEach((v) => { v.pause(); v.classList.remove("live"); }); }
 
   // ---------- camera (desktop): zoom + shift away from the stage text ----------
   // a keyframe as [zoom, shiftX in px, shiftY share]
@@ -281,15 +313,19 @@
     shownHold = k; stage.classList.toggle("moving", k === 0);
     const sd = kind === "d" && F.side[k]; if (sd) stage.dataset.side = sd; else if (k) delete stage.dataset.side;
     stills.forEach((p, i) => p.classList.toggle("on", i + 1 === k));
+    if (k) playLoop(k); else stopLoops();
     texts.forEach((t, i) => t.classList.toggle("on", i + 1 === k));
     cards.forEach((c) => c.classList.toggle("on", +c.dataset.k === k));
     dotBtns.forEach((b, i) => (i + 1 === k ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
   }
-  function frame() {
+  // the playhead glides toward the scroll target (time-based easing), so a wheel notch never jumps frames
+  let lastT = 0;
+  function frame(now) {
     if (!running) return;
     const target = window.scrollY - top0;
+    const dt = Math.min(100, Math.max(0, (now || 0) - lastT)); lastT = now || 0;
     if (sy < 0) sy = target;
-    sy += (target - sy) * 0.22;
+    sy += (target - sy) * (1 - Math.exp(-dt / 140));
     if (Math.abs(target - sy) < 0.5) sy = target;
     cur = locate(sy);
     let c, f;
@@ -302,11 +338,12 @@
   }
   function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; requestAnimationFrame(frame); }
   function stop() { running = false; }
+  window.MeridianFilm = { loop() { const v = vids[liveK - 1]; return { hold: liveK, t: v ? v.currentTime : -1, playing: !!(v && !v.paused), live: !!(v && v.classList.contains("live")), src: v ? v.currentSrc : "" }; } };
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { rootMargin: "200px 0px" }).observe(root);
 
   function init() {
     if (html.dataset.motion === "off") return;
-    size(); phase1();
+    size(); makeVids(); phase1();
     shownHold = 0; setHold(1);
   }
   let rt;
@@ -314,11 +351,11 @@
     clearTimeout(rt);
     rt = setTimeout(() => {
       const k = portrait.matches ? "m" : "d";
-      if (k !== kind) { kind = k; lastKey = ""; if (stillsSet) loadStills(); phase1(); const h = shownHold; shownHold = -1; setHold(h); }
+      if (k !== kind) { kind = k; lastKey = ""; makeVids(); if (stillsSet) loadStills(); phase1(); const h = shownHold; shownHold = -1; setHold(h); }
       size();
     }, 120);
   });
   window.addEventListener("load", layout);
-  document.addEventListener("motionchange", () => { if (html.dataset.motion === "off") stop(); else { init(); start(); } });
+  document.addEventListener("motionchange", () => { if (html.dataset.motion === "off") { stop(); stopLoops(); } else { init(); start(); } });
   init();
 })();
