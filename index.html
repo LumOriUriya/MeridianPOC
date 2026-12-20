@@ -31,8 +31,8 @@
   <link rel="preload" as="image" href="img/s1-1920.webp" imagesrcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" imagesizes="max(100vw, 177.78vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="preload" as="image" href="img/s1-m720.webp" imagesrcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" imagesizes="max(100vw, 56.25vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=20261218e" />
-  <link rel="stylesheet" href="styles.css?v=20261218e" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261220p" />
+  <link rel="stylesheet" href="styles.css?v=20261220p" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -88,6 +88,7 @@
               <div><dt data-t="st4l"></dt><dd data-t="st4"></dd></div>
             </dl>
           </div>
+          <div class="miniplan" id="miniplan"><div class="mp-box"><div class="mp-in"><img alt="" width="1920" height="1080" decoding="async" /><i class="mp-dot"></i></div></div><p class="mp-l"><span class="mp-k" data-t="youAreIn"></span> <span class="mp-r" id="mpRoom"></span></p></div>
           <div class="loader" id="loader"><span class="ld-n" id="ldN">000</span><span class="ld-line"><i id="ldBar"></i></span></div>
         </div>
         <nav class="chap" id="chap" data-ta="aria-label:chapNav" aria-label="Chapters"><ol></ol></nav>
@@ -121,20 +122,32 @@
       </ol>
     </section>
 
-    <!-- FLOOR PICKER -->
+    <!-- CHOOSE YOUR HEIGHT: pointer height (drag on phones, arrow keys) picks the floor; the floor lights up; Enter dives into the plan -->
     <section class="pick" id="residences" aria-labelledby="hPick">
-      <div class="wrap">
-        <div class="sec-head">
+      <div class="hgt" id="hgt">
+        <div class="hgt-stage" aria-hidden="true"></div>
+        <div class="hgt-head">
+          <p class="hgt-eye" data-t="pickEye"></p>
           <h2 id="hPick" data-t="pickH"></h2>
-          <p data-t="pickP"></p>
-        </div>
-        <div class="pick-grid">
-          <div class="tower">
-            <img src="img/tower-648.webp" srcset="img/tower-648.webp 648w, img/tower-1296.webp 1296w" sizes="(max-width: 760px) 70vw, 34vw" data-ta="alt:towerAlt" alt="" width="1296" height="2160" loading="lazy" decoding="async" />
-            <svg id="towerSvg" viewBox="0 0 1296 2160" aria-hidden="true" focusable="false"></svg>
-          </div>
+          <p class="hgt-p" data-t="pickP"></p>
+          <p class="hgt-hint"><span class="h-fine" data-t="pickHintFine"></span><span class="h-touch" data-t="pickHintTouch"></span></p>
           <ul class="groups" id="groups" data-ta="aria-label:pickList" aria-label="Residence groups"></ul>
-          <div class="panel" id="panel" aria-live="polite"></div>
+        </div>
+        <div class="tower" id="tower" role="slider" tabindex="0" aria-labelledby="hPick" aria-describedby="pickKeys" aria-orientation="vertical" aria-valuemin="3" aria-valuemax="52" aria-valuenow="24">
+          <img class="t-base" src="img/tower-648.webp" srcset="img/tower-648.webp 648w, img/tower-1296.webp 1296w" sizes="(max-width: 899px) 100vw, 60vh" alt="" width="1296" height="2160" loading="lazy" decoding="async" />
+          <img class="t-dusk" alt="" width="1296" height="2160" decoding="async" />
+          <img class="t-band" alt="" width="1296" height="2160" decoding="async" />
+          <span class="t-glow"><img class="t-floor" alt="" width="1296" height="2160" decoding="async" /></span>
+          <span class="t-grab"></span>
+          <span class="t-tag" id="tTag"><span class="t-tick"></span><span class="t-cap" data-t="floorWord"></span><span class="t-num" id="tNum">24</span></span>
+          <span class="sr-only" id="pickKeys" data-t="pickKeys"></span>
+        </div>
+        <div class="hgt-info">
+          <div class="panel" id="panel"></div>
+          <div class="hgt-go">
+            <button class="btn btn-warm" id="dive" type="button"></button>
+            <a class="hgt-view" href="#viewing" id="pickView" data-t="cta"></a>
+          </div>
         </div>
       </div>
     </section>
@@ -143,7 +156,8 @@
     <section class="res" id="residence" aria-labelledby="hRes">
       <div class="wrap">
         <div class="sec-head">
-          <h2 id="hRes" data-t="resH"></h2>
+          <p class="res-floor" id="resFloor"></p>
+          <h2 id="hRes" tabindex="-1" data-t="resH"></h2>
           <p data-t="resP"></p>
         </div>
         <div class="res-grid">
@@ -154,12 +168,15 @@
             <span class="hs" data-n="3" style="--x:26%;--y:32%" aria-hidden="true">3</span>
             <span class="hs" data-n="4" style="--x:37%;--y:68%" aria-hidden="true">4</span>
           </div>
+          <div class="res-side">
           <ol class="legend" id="legend">
             <li data-n="1"><span class="num" aria-hidden="true">1</span><div><h3 data-t="r1"></h3><p data-t="r1p"></p></div></li>
             <li data-n="2"><span class="num" aria-hidden="true">2</span><div><h3 data-t="r2"></h3><p data-t="r2p"></p></div></li>
             <li data-n="3"><span class="num" aria-hidden="true">3</span><div><h3 data-t="r3"></h3><p data-t="r3p"></p></div></li>
             <li data-n="4"><span class="num" aria-hidden="true">4</span><div><h3 data-t="r4"></h3><p data-t="r4p"></p></div></li>
           </ol>
+          <button class="btn btn-warm res-walk" id="walk" type="button" data-t="walkRooms"></button>
+          </div>
         </div>
       </div>
     </section>
@@ -250,9 +267,9 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261218e"></script>
-  <script src="i18n.js?v=20261218e"></script>
-  <script src="app.js?v=20261218e"></script>
-  <script src="film.js?v=20261218e"></script>
+  <script src="data.js?v=20261220p"></script>
+  <script src="i18n.js?v=20261220p"></script>
+  <script src="app.js?v=20261220p"></script>
+  <script src="film.js?v=20261220p"></script>
 </body>
 </html>

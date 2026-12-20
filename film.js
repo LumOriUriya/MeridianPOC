@@ -306,6 +306,20 @@
     setTimeout(() => document.getElementById("fName").focus({ preventScroll: true }), 650);
   });
 
+  // ---------- mini-plan during the room holds (4 living room, 5 master suite, 6 master bath): where you are on the floor ----------
+  const mp = document.getElementById("miniplan"), mpRoom = document.getElementById("mpRoom"), mpDot = mp.querySelector(".mp-dot"), mpImg = mp.querySelector("img");
+  const ROOMS = { 4: [46, 50, "r1"], 5: [25, 30, "r3"], 6: [34, 37, "rBath"] }; // marker on img/s3 (share of width / height)
+  let mpK = 0;
+  function setMini(k) {
+    const on = k >= 4;
+    mp.classList.toggle("on", on);
+    if (!on || k === mpK) return;
+    mpK = k;
+    if (!mpImg.src) { mpImg.sizes = "220px"; mpImg.srcset = "img/s3-1920.webp 1920w"; mpImg.src = "img/s3-1920.webp"; }
+    const [x, y, key] = ROOMS[k];
+    mpDot.style.left = x + "%"; mpDot.style.top = y + "%"; mpRoom.textContent = I.t(key);
+  }
+
   // ---------- one rAF loop ----------
   let cur = { hold: 1, clip: 0, p: 0 }, sy = -1, shownHold = 1, running = false;
   function setHold(k) {
@@ -331,6 +345,7 @@
     let c, f;
     if (cur.hold) { [c, f] = holdFrame(cur.hold); setHold(cur.hold); setChap(cur.hold); }
     else { c = cur.clip + 1; f = 1 + Math.round(ss(cur.p) * (N - 1)); setHold(0); setChap(cur.p < 0.5 ? c : c + 1); }
+    setMini(cur.hold || (c >= 4 ? (cur.p < 0.5 ? c : c + 1) : 0));
     setCta(!!cur.end);
     draw(c, f, cur.hold);
     railFill.style.height = (Math.min(1, Math.max(0, sy / total)) * 100).toFixed(2) + "%";
@@ -338,7 +353,15 @@
   }
   function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; requestAnimationFrame(frame); }
   function stop() { running = false; }
-  window.MeridianFilm = { loop() { const v = vids[liveK - 1]; return { hold: liveK, t: v ? v.currentTime : -1, playing: !!(v && !v.paused), live: !!(v && v.classList.contains("live")), src: v ? v.currentSrc : "" }; } };
+  // jump to hold k (the residence section's "Walk through the rooms"); with motion off, to the same stage in the still sequence
+  function go(k) {
+    if (html.dataset.motion === "off" || !vw) { const li = document.querySelector(`#seq li[data-k="${k}"]`); if (li) li.scrollIntoView({ behavior: "auto", block: "start" }); return; }
+    layout();
+    const y = top0 + holdStart(k) + holdPx / 2;
+    window.scrollTo({ top: y, behavior: "instant" }); sy = y - top0;
+    setTimeout(() => chapBtns[k - 1].focus({ preventScroll: true }), 60);
+  }
+  window.MeridianFilm = { go, mini() { return { on: mp.classList.contains("on"), room: mpRoom.textContent, k: mpK }; }, loop() { const v = vids[liveK - 1]; return { hold: liveK, t: v ? v.currentTime : -1, playing: !!(v && !v.paused), live: !!(v && v.classList.contains("live")), src: v ? v.currentSrc : "" }; } };
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { rootMargin: "200px 0px" }).observe(root);
 
   function init() {

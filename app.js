@@ -1,4 +1,4 @@
-// MERIDIAN page behaviour: wording, header, motion switch, floor picker, residence legend, private viewing form.
+// MERIDIAN page behaviour: wording, header, motion switch, choose-your-height picker + dive, residence legend, private viewing form.
 (function () {
   const I = window.I18N, t = I.t, html = document.documentElement, $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -25,73 +25,155 @@
   };
   mLabel();
 
-  // ---------- floor picker ----------
+  // ---------- choose your height: pointer height / drag / arrow keys -> floor; the floor lights up; Enter dives into the plan ----------
   const T = window.TOWER, fmt = new Intl.NumberFormat(I.locale, { style: "currency", currency: "ILS", maximumFractionDigits: 0 });
   const num = new Intl.NumberFormat(I.locale);
-  let units = window.UNITS.slice(), sel = units[0].group_key;
+  let units = window.UNITS.slice();
   const name = (u) => (u.name && (u.name[I.lang] || u.name.en)) || u.group_key;
-  const fy = (n) => T.base - n * ((T.base - T.roof) / T.floors); // top edge of floor n
-  const fx = (y, side) => { const k = (T.base - y) / (T.base - T.roof); return side[0] + (side[1] - side[0]) * k; };
-  function poly(key) {
-    const [a, b] = T.bands[key]; const yTop = (b === T.floors ? T.crown : fy(b)) + 3, yBot = fy(a - 1) - 3;
-    return [[fx(yBot, T.left), yBot], [fx(yTop, T.left), yTop], [fx(yTop, T.right), yTop], [fx(yBot, T.right), yBot]].map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+  const FMIN = 3, FMAX = T.floors, FH = (T.base - T.roof) / T.floors;
+  const VIEW = { garden: "vGarden", sea: "vSea", sky: "vSky", horizon: "vHorizon", penthouse: "vPenthouse" };
+  const tower = $("tower"), tTag = $("tTag"), tNum = $("tNum"), dusk = tower.querySelector(".t-dusk"), bandIm = tower.querySelector(".t-band"), floorIm = tower.querySelector(".t-floor");
+  let floor = 24, shownKey = "";
+  const fy = (n) => T.base - n * FH; // top edge of floor n, image px
+  const fx = (y, side) => side[0] + (side[1] - side[0]) * ((T.base - y) / (T.base - T.roof));
+  const pc = (v, of) => ((v / of) * 100).toFixed(3) + "%";
+  // a band of the facade between two image heights, as a clip-path in % of the tower box
+  function clip(yTop, yBot) {
+    return `polygon(${pc(fx(yBot, T.left), T.w)} ${pc(yBot, T.h)}, ${pc(fx(yTop, T.left), T.w)} ${pc(yTop, T.h)}, ${pc(fx(yTop, T.right), T.w)} ${pc(yTop, T.h)}, ${pc(fx(yBot, T.right), T.w)} ${pc(yBot, T.h)})`;
   }
-  function renderPicker() {
-    // bands on the elevation + a floor-range tag beside each (the tags face the list)
-    const side = I.rtl ? -1 : 1, x0 = I.rtl ? T.left[0] - 20 : T.right[0] + 20, x1 = x0 + side * 46;
-    $("towerSvg").innerHTML = units.filter((u) => T.bands[u.group_key]).map((u) => {
-      const [a, b] = T.bands[u.group_key], yc = ((b === T.floors ? T.crown : fy(b)) + fy(a - 1)) / 2, on = u.group_key === sel ? " on" : "";
-      return `<polygon class="band${on}" data-key="${esc(u.group_key)}" points="${poly(u.group_key)}"></polygon>` +
-        `<line class="band-tick" x1="${x0}" y1="${yc}" x2="${x1}" y2="${yc}"></line>` +
-        `<text class="band-label${on}" data-key="${esc(u.group_key)}" x="${x1 + side * 12}" y="${yc + 14}" text-anchor="${I.rtl ? "end" : "start"}" direction="ltr">${esc(u.floors)}</text>`;
-    }).join("");
-    $("groups").innerHTML = units.map((u) => `<li><button type="button" data-key="${esc(u.group_key)}" aria-pressed="${u.group_key === sel}" tabindex="${u.group_key === sel ? 0 : -1}" aria-controls="panel"><span class="g-n">${esc(name(u))}</span><span class="g-f">${esc(t("floors"))} <bdi>${esc(u.floors)}</bdi></span></button></li>`).join("");
-    renderPanel();
+  const floorTop = (n) => (n >= T.floors ? T.crown : fy(n));
+  const groupOf = (n) => units.find((u) => T.bands[u.group_key] && n >= T.bands[u.group_key][0] && n <= T.bands[u.group_key][1]) || units[0];
+  // "from" price on this floor: the group's entry price, +1.5% a floor above the group's lowest floor
+  const priceAt = (u, n) => Math.round((+u.price_from * (1 + 0.015 * (n - (T.bands[u.group_key] || [n])[0]))) / 10000) * 10000;
+  dusk.style.clipPath = clip(T.crown - 6, T.base + 4);
+  function lightBand(key) {
+    const [a, b] = T.bands[key], top = floorTop(b), bot = fy(a - 1);
+    // the band's lights come on from the bottom up: collapse to its foot, then rise
+    bandIm.style.transition = "none"; bandIm.style.clipPath = clip(bot, bot); void bandIm.offsetWidth;
+    bandIm.style.transition = ""; bandIm.style.clipPath = clip(top, bot);
   }
-  function renderPanel() {
-    const u = units.find((x) => x.group_key === sel); if (!u) return;
+  function renderGroups() {
+    $("groups").innerHTML = units.filter((u) => T.bands[u.group_key]).map((u) => `<li><button type="button" data-key="${esc(u.group_key)}" aria-pressed="false"><span class="g-n">${esc(name(u))}</span><span class="g-f">${esc(t("floors"))} <bdi>${esc(u.floors)}</bdi></span></button></li>`).join("");
+    shownKey = ""; setFloor(floor, true);
+  }
+  function setFloor(n, force) {
+    n = Math.max(FMIN, Math.min(FMAX, Math.round(n)));
+    if (n === floor && !force) return;
+    const up = n > floor; floor = n;
+    const u = groupOf(n), top = floorTop(n), bot = fy(n - 1);
+    floorIm.style.clipPath = clip(top, bot);
+    tTag.style.top = pc((top + bot) / 2, T.h);
+    tNum.textContent = n;
+    tower.classList.toggle("up", up);
+    if (u.group_key !== shownKey) {
+      shownKey = u.group_key; lightBand(u.group_key);
+      document.querySelectorAll("#groups button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === u.group_key)));
+    }
+    const price = fmt.format(priceAt(u, n));
+    tower.setAttribute("aria-valuenow", n);
+    tower.setAttribute("aria-valuetext", t("valText", { n, g: name(u), p: price }));
+    $("dive").textContent = t("enterFloor", { n });
     const size = u.size_min === u.size_max ? t("sizeOne", { a: num.format(u.size_min) }) : t("sizeRange", { a: num.format(u.size_min), b: num.format(u.size_max) });
     const av = +u.available || 0, avail = av <= 0 ? t("availNone") : av === 1 ? t("availOne") : t("availN", { n: av });
-    $("panel").innerHTML = `<h3>${esc(name(u))}</h3>
+    $("panel").innerHTML = `<p class="p-floor">${esc(t("floorOf", { n }))}</p><h3>${esc(name(u))}</h3>
       <dl>
-        <div><dt>${esc(t("floors"))}</dt><dd><bdi>${esc(u.floors)}</bdi></dd></div>
+        <div><dt>${esc(t("view"))}</dt><dd>${esc(t(VIEW[u.group_key] || "vSky"))}</dd></div>
         <div><dt>${esc(t("size"))}</dt><dd><bdi>${esc(size)}</bdi></dd></div>
         <div><dt>${esc(t("beds"))}</dt><dd><bdi>${esc(u.bedrooms)}</bdi></dd></div>
-        <div><dt>${esc(t("from"))}</dt><dd class="price"><bdi>${esc(fmt.format(u.price_from))}</bdi></dd></div>
+        <div><dt>${esc(t("from"))}</dt><dd class="price"><bdi>${esc(price)}</bdi></dd></div>
         <div><dt>${esc(t("avail"))}</dt><dd>${esc(avail)}</dd></div>
-      </dl>
-      <a class="btn btn-warm cta" href="#viewing" data-type="${esc(u.group_key)}">${esc(t("fSend"))}</a>`;
+      </dl>`;
+    $("pickView").dataset.type = u.group_key;
   }
-  function select(key, focus) {
-    if (!units.some((u) => u.group_key === key)) return;
-    sel = key;
-    document.querySelectorAll("#towerSvg [data-key]").forEach((p) => p.classList.toggle("on", p.dataset.key === key));
-    document.querySelectorAll("#groups button").forEach((b) => { const on = b.dataset.key === key; b.setAttribute("aria-pressed", on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
-    renderPanel();
-  }
-  const svg = $("towerSvg");
-  svg.addEventListener("pointerover", (e) => { const p = e.target.closest(".band"); if (p) select(p.dataset.key); });
-  svg.addEventListener("click", (e) => { const p = e.target.closest(".band"); if (p) select(p.dataset.key); });
-  $("groups").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) select(b.dataset.key); });
-  $("groups").addEventListener("mouseover", (e) => { const b = e.target.closest("button"); if (b) select(b.dataset.key); });
-  $("groups").addEventListener("focusin", (e) => { const b = e.target.closest("button"); if (b && b.dataset.key !== sel) select(b.dataset.key); });
-  $("groups").addEventListener("keydown", (e) => {
-    const keys = units.map((u) => u.group_key), i = keys.indexOf(sel);
-    let j = null;
-    if (e.key === "ArrowDown" || e.key === "ArrowRight") j = Math.min(keys.length - 1, i + 1);
-    if (e.key === "ArrowUp" || e.key === "ArrowLeft") j = Math.max(0, i - 1);
-    if (e.key === "Home") j = 0;
-    if (e.key === "End") j = keys.length - 1;
-    if (j !== null) { e.preventDefault(); select(keys[j], true); }
+  // the photo copies (dusk / lit band / lit floor) load with the base image
+  const base = tower.querySelector(".t-base");
+  function copies() { const src = base.currentSrc || base.src; [dusk, bandIm, floorIm].forEach((im) => { if (im.src !== src) im.src = src; }); }
+  if (base.complete && base.naturalWidth) copies(); else base.addEventListener("load", copies, { once: true });
+  const yToFloor = (clientY) => { const r = tower.getBoundingClientRect(), y = ((clientY - r.top) / r.height) * T.h; return Math.floor((T.base - y) / FH) + 1; };
+  // mouse / pen: the pointer's height is the floor; a click dives in. Touch: drag along the tower, tap picks.
+  let drag = null, lastPT = "mouse", tap = null;
+  tower.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" || e.pointerType === "pen" || drag === e.pointerId) setFloor(yToFloor(e.clientY));
   });
-  $("panel").addEventListener("click", (e) => { const a = e.target.closest("[data-type]"); if (a) $("fType").value = a.dataset.type; });
-  renderPicker();
+  // touch: dragging on the building itself scrubs the floors; elsewhere on the photo the page scrolls and a tap picks the floor
+  tower.addEventListener("pointerdown", (e) => {
+    lastPT = e.pointerType;
+    if (e.pointerType !== "touch") return;
+    if (e.target.closest(".t-grab")) { drag = e.pointerId; tower.setPointerCapture(e.pointerId); setFloor(yToFloor(e.clientY)); }
+    else tap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  });
+  tower.addEventListener("pointerup", (e) => {
+    if (drag === e.pointerId) drag = null;
+    if (tap && tap.id === e.pointerId && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 10) setFloor(yToFloor(e.clientY));
+    tap = null;
+  });
+  tower.addEventListener("pointercancel", () => { drag = null; tap = null; });
+  tower.addEventListener("click", () => { if (lastPT !== "touch") dive(); });
+  tower.addEventListener("keydown", (e) => {
+    const k = e.key, d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[k];
+    if (d) { e.preventDefault(); setFloor(floor + d); }
+    else if (k === "Home") { e.preventDefault(); setFloor(FMIN); }
+    else if (k === "End") { e.preventDefault(); setFloor(FMAX); }
+    else if (k === "Enter" || k === " ") { e.preventDefault(); dive(); }
+  });
+  $("groups").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && T.bands[b.dataset.key]) setFloor(T.bands[b.dataset.key][0]); });
+  $("dive").addEventListener("click", () => dive());
+  $("pickView").addEventListener("click", (e) => { if (e.currentTarget.dataset.type) $("fType").value = e.currentTarget.dataset.type; });
+
+  // ---------- the dive: zoom into the lit floor, crossfade into the floor plan, land on the plan in "The residence" ----------
+  const plan3 = "img/s3-1920.webp 1920w, img/s3-3840.webp 3840w";
+  let preloaded = false;
+  new IntersectionObserver((es) => { if (!preloaded && es[0].isIntersecting) { preloaded = true; const im = new Image(); im.sizes = "100vw"; im.srcset = plan3; } }, { rootMargin: "400px 0px" }).observe(tower);
+  let diving = false;
+  function dive() {
+    if (diving) return;
+    const u = groupOf(floor), res = $("residence"), model = res.querySelector(".model img");
+    $("resFloor").textContent = t("resFloor", { n: floor, g: name(u) });
+    model.loading = "eager";
+    // land with the section's heading just under the header (the plan below it); on short screens, the plan itself
+    const land = () => { const h = $("resFloor").getBoundingClientRect(), m = model.getBoundingClientRect(), fits = m.bottom - h.top + 96 <= innerHeight; window.scrollTo({ top: window.scrollY + (fits ? h.top - 96 : m.top - 84), behavior: "instant" }); };
+    const done = () => { $("hRes").focus({ preventScroll: true }); diving = false; };
+    if (html.dataset.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) { land(); done(); return; }
+    diving = true;
+    const r = tower.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    const fyPx = (((floorTop(floor) + fy(floor - 1)) / 2) / T.h) * r.height, fxPx = (((fx(fy(floor), T.left) + fx(fy(floor), T.right)) / 2) / T.w) * r.width;
+    const ov = document.createElement("div"); ov.className = "dive"; ov.setAttribute("aria-hidden", "true");
+    const tw = tower.cloneNode(true); tw.removeAttribute("id"); tw.removeAttribute("role"); tw.removeAttribute("tabindex");
+    tw.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id")); tw.className = "tower dive-tw";
+    Object.assign(tw.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", transformOrigin: `${fxPx}px ${fyPx}px` });
+    const pl = document.createElement("img"); pl.className = "dive-plan"; pl.alt = ""; pl.sizes = "100vw"; pl.srcset = plan3; pl.src = "img/s3-1920.webp";
+    ov.append(tw, pl); document.body.appendChild(ov);
+    const S = Math.max(9, (vw / r.width) * 7), dx = vw / 2 - (r.left + fxPx), dy = vh / 2 - (r.top + fyPx);
+    const ez = "cubic-bezier(.65,0,.35,1)";
+    tw.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${S})` }], { duration: 1300, easing: ez, fill: "forwards" });
+    tw.animate([{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: 1300, fill: "forwards" });
+    const a = pl.animate([{ opacity: 0, transform: "scale(1.35)" }, { opacity: 0, transform: "scale(1.35)", offset: 0.45 }, { opacity: 1, transform: "scale(1)" }], { duration: 1650, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
+    a.finished.then(() => {
+      land();
+      requestAnimationFrame(() => {
+        const m = model.getBoundingClientRect();
+        // the full-screen plan settles into the model picture on the page, then hands over to it
+        const b = pl.animate([{ left: "0px", top: "0px", width: vw + "px", height: vh + "px" }, { left: m.left + "px", top: m.top + "px", width: m.width + "px", height: m.height + "px" }], { duration: 900, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
+        b.finished.then(() => ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: "forwards" }).finished).then(() => { ov.remove(); done(); });
+      });
+    });
+  }
+  // from the plan into the room-by-room walk (the film's room holds), through a short ink fade
+  $("walk").addEventListener("click", () => {
+    const go = () => { if (window.MeridianFilm && window.MeridianFilm.go) window.MeridianFilm.go(4); };
+    if (html.dataset.motion === "off") { go(); return; }
+    const ov = document.createElement("div"); ov.className = "fade"; ov.setAttribute("aria-hidden", "true"); document.body.appendChild(ov);
+    ov.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, fill: "forwards" }).finished.then(() => {
+      go(); setTimeout(() => ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, fill: "forwards" }).finished.then(() => ov.remove()), 260);
+    });
+  });
+  renderGroups();
 
   // live units from meridian.units (public read); the data.js copy stays if the table is not there yet
   const DB = window.DB;
   fetch(`${DB.url}/rest/v1/units?select=*&order=sort`, { headers: { apikey: DB.key, Authorization: "Bearer " + DB.key, "Accept-Profile": DB.schema } })
     .then((r) => (r.ok ? r.json() : null))
-    .then((rows) => { if (Array.isArray(rows) && rows.length) { units = rows; if (!units.some((u) => u.group_key === sel)) sel = units[0].group_key; renderPicker(); fillTypes(); } })
+    .then((rows) => { if (Array.isArray(rows) && rows.length) { units = rows; renderGroups(); fillTypes(); } })
     .catch(() => {});
 
   // ---------- residence legend: hover / focus lights the matching number on the model ----------
