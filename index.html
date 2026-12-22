@@ -28,11 +28,11 @@
       document.head.appendChild(k);
     })();
   </script>
-  <link rel="preload" as="image" href="img/s1-1920.webp" imagesrcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" imagesizes="max(100vw, 177.78vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
-  <link rel="preload" as="image" href="img/s1-m720.webp" imagesrcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" imagesizes="max(100vw, 56.25vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/s1-1920.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="img/s1-m720.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/fonts.css?v=20261220p" />
-  <link rel="stylesheet" href="styles.css?v=20261220r" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -56,30 +56,28 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- THE FILM: one continuous camera move, scrubbed by scroll -->
+    <!-- THE FILM: one tour in six stages, each a plain looping video with its text (no scroll scrubbing), then the viewing sheet -->
     <section class="film" id="film" aria-labelledby="h1">
-      <div class="stage" id="stage">
-        <div class="vis" aria-hidden="true">
-          <canvas class="frames" id="frames"></canvas>
-          <picture class="still on" data-k="1">
-            <source media="(max-aspect-ratio: 1/1)" srcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" sizes="max(100vw, 56.25vh)" />
-            <img src="img/s1-1920.webp" srcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" sizes="max(100vw, 177.78vh)" alt="" fetchpriority="high" decoding="async" width="3840" height="2160" />
-          </picture>
-          <picture class="still" data-k="2"><img alt="" decoding="async" width="3840" height="2160" /></picture>
-          <picture class="still" data-k="3"><img alt="" decoding="async" width="3840" height="2160" /></picture>
-          <picture class="still" data-k="4"><img alt="" decoding="async" width="3840" height="2160" /></picture>
-          <picture class="still" data-k="5"><img alt="" decoding="async" width="3840" height="2160" /></picture>
-          <picture class="still" data-k="6"><img alt="" decoding="async" width="3840" height="2160" /></picture>
+      <div class="chap-wrap"><nav class="chap" id="chap" data-ta="aria-label:chapNav" aria-label="Chapters"><ol></ol></nav></div>
+      <div class="dots-wrap">
+        <nav class="dots" id="dots" data-ta="aria-label:stagesNav" aria-label="Tour stages">
+          <span class="rail"><i id="railFill"></i></span>
+          <ol></ol>
+        </nav>
+      </div>
+      <ol class="seq" id="seq">
+        <li class="st" data-k="1" id="stage1"><figure data-ta="aria-label:a1" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s1-1920.webp" data-poster-m="img/s1-m720.webp" muted loop playsinline autoplay preload="auto" poster="img/s1-1920.webp" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/hero-m.mp4" type="video/mp4" /><source src="video/hero-d.mp4" type="video/mp4" /></video><script>(function(v){if(matchMedia("(max-aspect-ratio: 1/1)").matches)v.poster=v.dataset.posterM;if(document.documentElement.dataset.motion==="off"){v.removeAttribute("autoplay");v.autoplay=false;v.preload="none";}})(document.currentScript.previousElementSibling);</script></figure>
           <div class="scrim"></div>
-          <div class="texts">
-            <div class="stxt on" data-k="1"><p class="disp" data-t="s1"></p><p class="cap" data-t="c1"></p><ul class="mat"><li data-t="mt1_1"></li><li data-t="mt1_2"></li><li data-t="mt1_3"></li></ul></div>
-            <div class="stxt" data-k="2"><p class="disp" data-t="s2"></p><p class="cap" data-t="c2"></p><ul class="mat"><li data-t="mt2_1"></li><li data-t="mt2_2"></li><li data-t="mt2_3"></li></ul></div>
-            <div class="stxt" data-k="3"><p class="disp" data-t="s3"></p><p class="cap" data-t="c3"></p><ul class="mat"><li data-t="mt3_1"></li><li data-t="mt3_2"></li><li data-t="mt3_3"></li></ul></div>
-            <div class="stxt side-l" data-k="4"><p class="disp" data-t="s4"></p><p class="cap" data-t="c4"></p><ul class="mat"><li data-t="mt4_1"></li><li data-t="mt4_2"></li><li data-t="mt4_3"></li></ul></div>
-            <div class="stxt side-r" data-k="5"><p class="disp" data-t="s5"></p><p class="cap" data-t="c5"></p><ul class="mat"><li data-t="mt5_1"></li><li data-t="mt5_2"></li><li data-t="mt5_3"></li></ul></div>
-            <div class="stxt" data-k="6"><p class="disp" data-t="s6"></p><p class="cap" data-t="c6"></p><ul class="mat"><li data-t="mt6_1"></li><li data-t="mt6_2"></li><li data-t="mt6_3"></li></ul></div>
-          </div>
+          <div class="stxt"><h1 class="disp" id="h1" data-t="s1"></h1><p class="cap" data-t="c1"></p><ul class="mat"><li data-t="mt1_1"></li><li data-t="mt1_2"></li><li data-t="mt1_3"></li></ul><button class="heroplay" id="heroPlay" type="button"><span aria-hidden="true">&#9654;</span> <span data-t="motionOn"></span></button></div>
+        </li>
+        <li class="st" data-k="2" id="stage2"><figure data-ta="aria-label:a2" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s2-1920.webp" data-poster-m="img/s2-m720.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/h2-m.mp4" type="video/mp4" /><source src="video/h2-d.mp4" type="video/mp4" /></video></figure>
+          <div class="scrim"></div>
+          <div class="stxt"><h2 class="disp" data-t="s2"></h2><p class="cap" data-t="c2"></p><ul class="mat"><li data-t="mt2_1"></li><li data-t="mt2_2"></li><li data-t="mt2_3"></li></ul></div>
           <div class="gcard" data-k="2"><p class="gc-a" data-t="card2a"></p><p class="gc-b" data-t="card2b"></p></div>
+        </li>
+        <li class="st" data-k="3" id="stage3"><figure data-ta="aria-label:a3" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s3-1920.webp" data-poster-m="img/s3-m720.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/h3-m.mp4" type="video/mp4" /><source src="video/h3-d.mp4" type="video/mp4" /></video></figure>
+          <div class="scrim"></div>
+          <div class="stxt"><h2 class="disp" data-t="s3"></h2><p class="cap" data-t="c3"></p><ul class="mat"><li data-t="mt3_1"></li><li data-t="mt3_2"></li><li data-t="mt3_3"></li></ul></div>
           <div class="gcard stats" data-k="3">
             <dl>
               <div><dt data-t="st1l"></dt><dd data-t="st1"></dd></div>
@@ -88,10 +86,25 @@
               <div><dt data-t="st4l"></dt><dd data-t="st4"></dd></div>
             </dl>
           </div>
-          <div class="miniplan" id="miniplan"><div class="mp-box"><div class="mp-in"><img alt="" width="1920" height="1080" decoding="async" /><i class="mp-dot"></i></div></div><p class="mp-l"><span class="mp-k" data-t="youAreIn"></span> <span class="mp-r" id="mpRoom"></span></p></div>
-          <div class="loader" id="loader"><span class="ld-n" id="ldN">000</span><span class="ld-line"><i id="ldBar"></i></span></div>
-        </div>
-        <nav class="chap" id="chap" data-ta="aria-label:chapNav" aria-label="Chapters"><ol></ol></nav>
+        </li>
+        <li class="st" data-k="4" id="stage4" data-side="l"><figure data-ta="aria-label:a4" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s4-1920.webp" data-poster-m="img/s4-m720.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/h4-m.mp4" type="video/mp4" /><source src="video/h4-d.mp4" type="video/mp4" /></video></figure>
+          <div class="scrim"></div>
+          <div class="stxt side-l"><h2 class="disp" data-t="s4"></h2><p class="cap" data-t="c4"></p><ul class="mat"><li data-t="mt4_1"></li><li data-t="mt4_2"></li><li data-t="mt4_3"></li></ul></div>
+          <div class="miniplan on" aria-hidden="true"><div class="mp-box"><div class="mp-in"><img src="img/s3-1920.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" /><i class="mp-dot"></i></div></div><p class="mp-l"><span class="mp-k" data-t="youAreIn"></span> <span class="mp-r"></span></p></div>
+        </li>
+        <li class="st" data-k="5" id="stage5" data-side="r"><figure data-ta="aria-label:a5" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s5-1920.webp" data-poster-m="img/s5-m720.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/h5-m.mp4" type="video/mp4" /><source src="video/h5-d.mp4" type="video/mp4" /></video></figure>
+          <div class="scrim"></div>
+          <div class="stxt side-r"><h2 class="disp" data-t="s5"></h2><p class="cap" data-t="c5"></p><ul class="mat"><li data-t="mt5_1"></li><li data-t="mt5_2"></li><li data-t="mt5_3"></li></ul></div>
+          <div class="miniplan on" aria-hidden="true"><div class="mp-box"><div class="mp-in"><img src="img/s3-1920.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" /><i class="mp-dot"></i></div></div><p class="mp-l"><span class="mp-k" data-t="youAreIn"></span> <span class="mp-r"></span></p></div>
+        </li>
+        <li class="st" data-k="6" id="stage6"><figure data-ta="aria-label:a6" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s6-1920.webp" data-poster-m="img/s6-m720.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/h6-m.mp4" type="video/mp4" /><source src="video/h6-d.mp4" type="video/mp4" /></video></figure>
+          <div class="scrim"></div>
+          <div class="stxt"><h2 class="disp" data-t="s6"></h2><p class="cap" data-t="c6"></p><ul class="mat"><li data-t="mt6_1"></li><li data-t="mt6_2"></li><li data-t="mt6_3"></li></ul></div>
+          <div class="miniplan on" aria-hidden="true"><div class="mp-box"><div class="mp-in"><img src="img/s3-1920.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" /><i class="mp-dot"></i></div></div><p class="mp-l"><span class="mp-k" data-t="youAreIn"></span> <span class="mp-r"></span></p></div>
+        </li>
+      </ol>
+      <div class="st-end" id="stEnd">
+        <picture class="end-still"><source media="(max-aspect-ratio: 1/1)" srcset="img/s6-m720.webp 720w, img/s6-m1215.webp 1215w" sizes="100vw" /><img src="img/s6-1920.webp" srcset="img/s6-1920.webp 1920w, img/s6-3840.webp 3840w" sizes="100vw" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture>
         <div class="ctasheet" id="ctaSheet" role="region" aria-labelledby="ctaH">
           <button class="cta-x" id="ctaX" type="button" data-ta="aria-label:ctaClose" aria-label="Close"><span aria-hidden="true">&times;</span></button>
           <p class="cta-eye" data-t="ctaEye"></p>
@@ -99,27 +112,7 @@
           <p class="cta-p" data-t="ctaP"></p>
           <a class="btn btn-warm cta-go" href="#viewing" data-t="ctaBtn"></a>
         </div>
-        <nav class="dots" id="dots" data-ta="aria-label:stagesNav" aria-label="Tour stages">
-          <span class="rail"><i id="railFill"></i></span>
-          <ol></ol>
-        </nav>
       </div>
-
-      <!-- the same six stages as text (screen readers; and the visible sequence when motion is off) -->
-      <ol class="seq" id="seq">
-        <li data-k="1"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s1-m720.webp 720w, img/s1-m1215.webp 1215w" sizes="100vw" /><img src="img/s1-1920.webp" srcset="img/s1-1920.webp 1920w, img/s1-3840.webp 3840w" sizes="100vw" data-ta="alt:a1" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h1 class="disp" id="h1" data-t="s1"></h1><p class="cap" data-t="c1"></p><ul class="mat"><li data-t="mt1_1"></li><li data-t="mt1_2"></li><li data-t="mt1_3"></li></ul><button class="heroplay" id="heroPlay" type="button"><span aria-hidden="true">&#9654;</span> <span data-t="motionOn"></span></button></div></li>
-        <li data-k="2"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s2-m720.webp 720w, img/s2-m1215.webp 1215w" sizes="100vw" /><img src="img/s2-1920.webp" srcset="img/s2-1920.webp 1920w, img/s2-3840.webp 3840w" sizes="100vw" data-ta="alt:a2" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s2"></h2><p class="cap" data-t="c2"></p><ul class="mat"><li data-t="mt2_1"></li><li data-t="mt2_2"></li><li data-t="mt2_3"></li></ul><p class="cap"><span data-t="card2a"></span>, <span data-t="card2b"></span></p></div></li>
-        <li data-k="3"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s3-m720.webp 720w, img/s3-m1215.webp 1215w" sizes="100vw" /><img src="img/s3-1920.webp" srcset="img/s3-1920.webp 1920w, img/s3-3840.webp 3840w" sizes="100vw" data-ta="alt:a3" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s3"></h2><p class="cap" data-t="c3"></p><ul class="mat"><li data-t="mt3_1"></li><li data-t="mt3_2"></li><li data-t="mt3_3"></li></ul></div></li>
-        <li data-k="4"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s4-m720.webp 720w, img/s4-m1215.webp 1215w" sizes="100vw" /><img src="img/s4-1920.webp" srcset="img/s4-1920.webp 1920w, img/s4-3840.webp 3840w" sizes="100vw" data-ta="alt:a4" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s4"></h2><p class="cap" data-t="c4"></p><ul class="mat"><li data-t="mt4_1"></li><li data-t="mt4_2"></li><li data-t="mt4_3"></li></ul></div></li>
-        <li data-k="5"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s5-m720.webp 720w, img/s5-m1215.webp 1215w" sizes="100vw" /><img src="img/s5-1920.webp" srcset="img/s5-1920.webp 1920w, img/s5-3840.webp 3840w" sizes="100vw" data-ta="alt:a5" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s5"></h2><p class="cap" data-t="c5"></p><ul class="mat"><li data-t="mt5_1"></li><li data-t="mt5_2"></li><li data-t="mt5_3"></li></ul></div></li>
-        <li data-k="6"><figure><picture><source media="(max-aspect-ratio: 1/1)" srcset="img/s6-m720.webp 720w, img/s6-m1215.webp 1215w" sizes="100vw" /><img src="img/s6-1920.webp" srcset="img/s6-1920.webp 1920w, img/s6-3840.webp 3840w" sizes="100vw" data-ta="alt:a6" alt="" loading="lazy" decoding="async" width="3840" height="2160" /></picture></figure>
-          <div class="seq-t"><h2 class="disp" data-t="s6"></h2><p class="cap" data-t="c6"></p><ul class="mat"><li data-t="mt6_1"></li><li data-t="mt6_2"></li><li data-t="mt6_3"></li></ul></div></li>
-      </ol>
     </section>
 
     <!-- CHOOSE YOUR HEIGHT: pointer height (drag on phones, arrow keys) picks the floor; the floor lights up; Enter dives into the plan -->
@@ -269,7 +262,8 @@
 
   <script src="data.js?v=20261220p"></script>
   <script src="i18n.js?v=20261220p"></script>
-  <script src="app.js?v=20261220r"></script>
-  <script src="film.js?v=20261220r"></script>
+  <script src="app.js?v=20261222a"></script>
+  <script src="vplay.js?v=20261222a"></script>
+  <script src="chapters.js?v=20261222a"></script>
 </body>
 </html>
