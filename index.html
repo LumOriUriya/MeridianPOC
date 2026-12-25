@@ -32,7 +32,7 @@
   <link rel="preload" as="image" href="img/s1-m720.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/fonts.css?v=20261220p" />
-  <link rel="stylesheet" href="styles.css?v=20261222a" />
+  <link rel="stylesheet" href="styles.css?v=20261225a" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -66,7 +66,7 @@
         </nav>
       </div>
       <ol class="seq" id="seq">
-        <li class="st" data-k="1" id="stage1"><figure data-ta="aria-label:a1" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s1-1920.webp" data-poster-m="img/s1-m720.webp" muted loop playsinline autoplay preload="auto" poster="img/s1-1920.webp" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/hero-m.mp4" type="video/mp4" /><source src="video/hero-d.mp4" type="video/mp4" /></video><script>(function(v){if(matchMedia("(max-aspect-ratio: 1/1)").matches)v.poster=v.dataset.posterM;if(document.documentElement.dataset.motion==="off"){v.removeAttribute("autoplay");v.autoplay=false;v.preload="none";}})(document.currentScript.previousElementSibling);</script></figure>
+        <li class="st" data-k="1" id="stage1"><figure data-ta="aria-label:a1" role="img" aria-label=""><video class="st-v" data-vp data-q="(max-aspect-ratio: 1/1)" data-poster-d="img/s1-1920.webp" data-poster-m="img/s1-m720.webp" muted loop playsinline autoplay preload="auto" poster="img/s1-1920.webp" aria-hidden="true" tabindex="-1" width="1440" height="810"><source media="(max-aspect-ratio: 1/1)" src="video/hero-m.mp4?v=20261225a" type="video/mp4" /><source src="video/hero-d-av1.mp4?v=20261225a" type="video/mp4; codecs=&quot;av01.0.12M.08&quot;" /><source src="video/hero-d.mp4?v=20261225a" type="video/mp4" /></video><script>(function(v){if(matchMedia("(max-aspect-ratio: 1/1)").matches)v.poster=v.dataset.posterM;if(document.documentElement.dataset.motion==="off"){v.removeAttribute("autoplay");v.autoplay=false;v.preload="none";}})(document.currentScript.previousElementSibling);</script></figure>
           <div class="scrim"></div>
           <div class="stxt"><h1 class="disp" id="h1" data-t="s1"></h1><p class="cap" data-t="c1"></p><ul class="mat"><li data-t="mt1_1"></li><li data-t="mt1_2"></li><li data-t="mt1_3"></li></ul><button class="heroplay" id="heroPlay" type="button"><span aria-hidden="true">&#9654;</span> <span data-t="motionOn"></span></button></div>
         </li>
@@ -168,7 +168,8 @@
             <li data-n="3"><span class="num" aria-hidden="true">3</span><div><h3 data-t="r3"></h3><p data-t="r3p"></p></div></li>
             <li data-n="4"><span class="num" aria-hidden="true">4</span><div><h3 data-t="r4"></h3><p data-t="r4p"></p></div></li>
           </ol>
-          <button class="btn btn-warm res-walk" id="walk" type="button" data-t="walkRooms"></button>
+          <a class="btn btn-warm res-walk" id="resBook" href="#viewing"></a>
+          <button class="btn btn-line res-walk2" id="walk" type="button" data-t="walkRooms"></button>
           </div>
         </div>
       </div>
@@ -218,6 +219,11 @@
             <input id="fEmail" name="email" type="email" autocomplete="email" required maxlength="200" dir="ltr" aria-describedby="eEmail" />
             <p class="err" id="eEmail"></p>
           </div>
+          <div class="f unit" id="unit" hidden>
+            <p class="unit-l" data-t="unitL"></p>
+            <p class="unit-v" id="unitV"></p>
+            <button class="linkbtn unit-x" id="unitX" type="button" data-t="unitX"></button>
+          </div>
           <div class="f half">
             <label for="fDate" data-t="fDate"></label>
             <input id="fDate" name="date" type="date" />
@@ -228,7 +234,7 @@
           </div>
           <div class="f">
             <label for="fMsg" data-t="fMsg"></label>
-            <textarea id="fMsg" name="message" rows="4" maxlength="2000"></textarea>
+            <textarea id="fMsg" name="message" rows="4" maxlength="1800"></textarea>
           </div>
           <div class="f check">
             <input id="fConsent" name="consent" type="checkbox" required aria-describedby="eConsent" />
@@ -261,8 +267,8 @@
   </footer>
 
   <script src="data.js?v=20261220p"></script>
-  <script src="i18n.js?v=20261220p"></script>
-  <script src="app.js?v=20261222a"></script>
+  <script src="i18n.js?v=20261225a"></script>
+  <script src="app.js?v=20261225a"></script>
   <script src="vplay.js?v=20261222a"></script>
   <script src="chapters.js?v=20261222a"></script>
 </body>

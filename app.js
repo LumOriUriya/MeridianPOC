@@ -35,7 +35,7 @@
   const FMIN = 3, FMAX = T.floors, FH = (T.base - T.roof) / T.floors;
   const VIEW = { garden: "vGarden", sea: "vSea", sky: "vSky", horizon: "vHorizon", penthouse: "vPenthouse" };
   const tower = $("tower"), tTag = $("tTag"), tNum = $("tNum"), dusk = tower.querySelector(".t-dusk"), bandIm = tower.querySelector(".t-band"), floorIm = tower.querySelector(".t-floor");
-  let floor = 24, shownKey = "";
+  let floor = 24, shownKey = "", unit = 0, resN = FMAX; // resN: the floor the plan section is showing (the penthouse until a floor is entered)
   const fy = (n) => T.base - n * FH; // top edge of floor n, image px
   const fx = (y, side) => side[0] + (side[1] - side[0]) * ((T.base - y) / (T.base - T.roof));
   const pc = (v, of) => ((v / of) * 100).toFixed(3) + "%";
@@ -85,7 +85,7 @@
         <div><dt>${esc(t("from"))}</dt><dd class="price"><bdi>${esc(price)}</bdi></dd></div>
         <div><dt>${esc(t("avail"))}</dt><dd>${esc(avail)}</dd></div>
       </dl>`;
-    $("pickView").dataset.type = u.group_key;
+    $("pickView").textContent = t("bookFloor", { n });
   }
   // the photo copies (dusk / lit band / lit floor) load with the base image
   const base = tower.querySelector(".t-base");
@@ -120,7 +120,20 @@
   });
   $("groups").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && T.bands[b.dataset.key]) setFloor(T.bands[b.dataset.key][0]); });
   $("dive").addEventListener("click", () => dive());
-  $("pickView").addEventListener("click", (e) => { if (e.currentTarget.dataset.type) $("fType").value = e.currentTarget.dataset.type; });
+  // the exact floor travels with the request: shown in the form, saved with the message, removable
+  function setUnit(n) {
+    unit = n; $("unit").hidden = !n;
+    if (!n) return;
+    const u = groupOf(n);
+    $("unitV").textContent = t("valText", { n, g: name(u), p: fmt.format(priceAt(u, n)) });
+    $("fType").value = u.group_key;
+  }
+  const resBook = () => ($("resBook").textContent = t("bookFloor", { n: resN }));
+  resBook();
+  $("pickView").addEventListener("click", () => setUnit(floor));
+  $("resBook").addEventListener("click", () => setUnit(resN));
+  $("unitX").addEventListener("click", () => { setUnit(0); $("fType").focus(); });
+  $("fType").addEventListener("change", (e) => { if (unit && e.target.value !== groupOf(unit).group_key) setUnit(0); });
 
   // ---------- the dive: zoom into the lit floor, crossfade into the floor plan, land on the plan in "The residence" ----------
   const plan3 = "img/s3-1920.webp 1920w, img/s3-3840.webp 3840w";
@@ -131,6 +144,7 @@
     if (diving) return;
     const u = groupOf(floor), res = $("residence"), model = res.querySelector(".model img");
     $("resFloor").textContent = t("resFloor", { n: floor, g: name(u) });
+    resN = floor; resBook();
     model.loading = "eager";
     // land with the section's heading just under the header (the plan below it); on short screens, the plan itself
     const land = () => { const h = $("resFloor").getBoundingClientRect(), m = model.getBoundingClientRect(), fits = m.bottom - h.top + 96 <= innerHeight; window.scrollTo({ top: window.scrollY + (fits ? h.top - 96 : m.top - 84), behavior: "instant" }); };
@@ -175,7 +189,7 @@
   const DB = window.DB;
   fetch(`${DB.url}/rest/v1/units?select=*&order=sort`, { headers: { apikey: DB.key, Authorization: "Bearer " + DB.key, "Accept-Profile": DB.schema } })
     .then((r) => (r.ok ? r.json() : null))
-    .then((rows) => { if (Array.isArray(rows) && rows.length) { units = rows; renderGroups(); fillTypes(); } })
+    .then((rows) => { if (Array.isArray(rows) && rows.length) { units = rows; renderGroups(); fillTypes(); if (unit) setUnit(unit); } })
     .catch(() => {});
 
   // ---------- residence legend: hover / focus lights the matching number on the model ----------
@@ -212,10 +226,10 @@
       const r = await fetch(`${DB.url}/rest/v1/leads`, {
         method: "POST",
         headers: { apikey: DB.key, Authorization: "Bearer " + DB.key, "Content-Profile": DB.schema, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ name: nameV, email, preferred_date: $("fDate").value || null, residence: $("fType").value || null, message: $("fMsg").value.trim() || null, consent: true, lang: I.lang }),
+        body: JSON.stringify({ name: nameV, email, preferred_date: $("fDate").value || null, residence: $("fType").value || null, message: [unit ? $("unitV").textContent : "", $("fMsg").value.trim()].filter(Boolean).join("\n") || null, consent: true, lang: I.lang }),
       });
       if (!r.ok) throw new Error(r.status);
-      form.reset(); st.textContent = t("fOk"); st.classList.add("ok");
+      form.reset(); setUnit(0); st.textContent = t("fOk"); st.classList.add("ok");
     } catch (err) {
       st.textContent = t("fErr"); st.classList.add("bad");
     } finally { btn.disabled = false; btn.textContent = t("fSend"); }
