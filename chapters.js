@@ -4,7 +4,7 @@
 (function () {
   const I = window.I18N, html = document.documentElement;
   const root = document.getElementById("film");
-  const lis = Array.prototype.slice.call(root.querySelectorAll(".seq > li"));
+  const lis = Array.prototype.slice.call(root.querySelectorAll(".seq > li.st"));
   const H = lis.length, ks = lis.map((li, i) => i + 1);
   const pad = (n) => String(n).padStart(2, "0");
   const still = () => html.dataset.motion === "off";

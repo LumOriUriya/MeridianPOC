@@ -7,10 +7,10 @@
   document.querySelector('meta[name="description"]').content = t("desc");
 
   // ---------- header: transparent over the film, solid after it; phone menu ----------
-  const hdr = $("hdr"), film = $("film"), burger = $("burger"), nav = $("nav");
-  function hdrState() { hdr.classList.toggle("solid", html.dataset.motion === "off" ? window.scrollY > 40 : film.getBoundingClientRect().bottom <= 72); }
+  const hdr = $("hdr"), film = $("stage1"), burger = $("burger"), nav = $("nav");
+  function hdrState() { hdr.classList.toggle("solid", film.getBoundingClientRect().bottom <= 88); }
   window.addEventListener("scroll", hdrState, { passive: true }); hdrState();
-  function menu(open) { burger.setAttribute("aria-expanded", String(open)); nav.classList.toggle("open", open); burger.setAttribute("aria-label", t(open ? "close" : "menu")); }
+  function menu(open) { burger.setAttribute("aria-expanded", String(open)); nav.classList.toggle("open", open); hdr.classList.toggle("open", open); burger.setAttribute("aria-label", t(open ? "close" : "menu")); }
   burger.onclick = () => menu(burger.getAttribute("aria-expanded") !== "true");
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) menu(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { menu(false); burger.focus(); } });
@@ -35,7 +35,7 @@
   const FMIN = 3, FMAX = T.floors, FH = (T.base - T.roof) / T.floors;
   const VIEW = { garden: "vGarden", sea: "vSea", sky: "vSky", horizon: "vHorizon", penthouse: "vPenthouse" };
   const tower = $("tower"), tTag = $("tTag"), tNum = $("tNum"), dusk = tower.querySelector(".t-dusk"), bandIm = tower.querySelector(".t-band"), floorIm = tower.querySelector(".t-floor");
-  let floor = 24, shownKey = "", unit = 0, resN = FMAX; // resN: the floor the plan section is showing (the penthouse until a floor is entered)
+  let floor = 24, shownKey = "", unit = 0, viewLive = false, picked = false, resN = FMAX; // resN: the floor the plan section is showing (the penthouse until a floor is entered)
   const fy = (n) => T.base - n * FH; // top edge of floor n, image px
   const fx = (y, side) => side[0] + (side[1] - side[0]) * ((T.base - y) / (T.base - T.roof));
   const pc = (v, of) => ((v / of) * 100).toFixed(3) + "%";
@@ -61,6 +61,7 @@
   function setFloor(n, force) {
     n = Math.max(FMIN, Math.min(FMAX, Math.round(n)));
     if (n === floor && !force) return;
+    if (!force) picked = true;
     const up = n > floor; floor = n;
     const u = groupOf(n), top = floorTop(n), bot = fy(n - 1);
     floorIm.style.clipPath = clip(top, bot);
@@ -86,6 +87,7 @@
         <div><dt>${esc(t("avail"))}</dt><dd>${esc(avail)}</dd></div>
       </dl>`;
     $("pickView").textContent = t("bookFloor", { n });
+    if (viewLive) showView();
   }
   // the photo copies (dusk / lit band / lit floor) load with the base image
   const base = tower.querySelector(".t-base");
@@ -127,6 +129,7 @@
     const u = groupOf(n);
     $("unitV").textContent = t("valText", { n, g: name(u), p: fmt.format(priceAt(u, n)) });
     $("fType").value = u.group_key;
+    const im = $("viewImg"), k = "img/v-" + u.group_key; im.srcset = `${k}-1920.webp 1920w, ${k}-3840.webp 3840w`; im.src = k + "-1920.webp";
   }
   const resBook = () => ($("resBook").textContent = t("bookFloor", { n: resN }));
   resBook();
@@ -135,44 +138,49 @@
   $("unitX").addEventListener("click", () => { setUnit(0); $("fType").focus(); });
   $("fType").addEventListener("change", (e) => { if (unit && e.target.value !== groupOf(unit).group_key) setUnit(0); });
 
-  // ---------- the dive: zoom into the lit floor, crossfade into the floor plan, land on the plan in "The residence" ----------
-  const plan3 = "img/s3-1920.webp 1920w, img/s3-3840.webp 3840w";
-  let preloaded = false;
-  new IntersectionObserver((es) => { if (!preloaded && es[0].isIntersecting) { preloaded = true; const im = new Image(); im.sizes = "100vw"; im.srcset = plan3; } }, { rootMargin: "400px 0px" }).observe(tower);
+  // ---------- the view from the chosen floor ----------
+  const vw = $("floorview"), pics = [...vw.querySelectorAll("picture")];
+  // the view pictures load when the tower comes near; the one for the chosen floor shows
+  let viewsReady = false;
+  function loadPic(p) { p.querySelectorAll("[data-srcset]").forEach((el) => { el.srcset = el.dataset.srcset; el.removeAttribute("data-srcset"); }); const im = p.querySelector("img"); if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } return im; }
+  function showView() {
+    const u = groupOf(floor), key = u.group_key;
+    $("vwN").textContent = t("viewFrom", { n: floor, g: name(u) }); $("hVw").textContent = t(VIEW[key] || "vSky");
+    document.querySelectorAll("#vwF button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.key === key)));
+    if (picked) resN = floor; resBook();
+    if (!viewsReady) return;
+    pics.forEach((p) => { if (p.dataset.key === key) loadPic(p); p.classList.toggle("on", p.dataset.key === key); });
+  }
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); viewsReady = true; showView(); setTimeout(() => pics.forEach(loadPic), 1500); } }, { rootMargin: "900px 0px" }).observe(tower);
+  $("vwF").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setFloor(+b.dataset.n); });
   let diving = false;
-  function dive() {
+  // the dive: zoom into the lit floor and come out at its window
+  async function dive() {
     if (diving) return;
-    const u = groupOf(floor), res = $("residence"), model = res.querySelector(".model img");
-    $("resFloor").textContent = t("resFloor", { n: floor, g: name(u) });
-    resN = floor; resBook();
-    model.loading = "eager";
-    // land with the section's heading just under the header (the plan below it); on short screens, the plan itself
-    const land = () => { const h = $("resFloor").getBoundingClientRect(), m = model.getBoundingClientRect(), fits = m.bottom - h.top + 96 <= innerHeight; window.scrollTo({ top: window.scrollY + (fits ? h.top - 96 : m.top - 84), behavior: "instant" }); };
-    const done = () => { $("hRes").focus({ preventScroll: true }); diving = false; };
+    viewsReady = true; picked = true; showView();
+    const land = () => window.scrollTo({ top: window.scrollY + vw.getBoundingClientRect().top, behavior: "instant" });
+    const done = () => { $("hVw").focus({ preventScroll: true }); diving = false; };
     if (html.dataset.motion === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) { land(); done(); return; }
     diving = true;
-    const r = tower.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    const r = tower.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     const fyPx = (((floorTop(floor) + fy(floor - 1)) / 2) / T.h) * r.height, fxPx = (((fx(fy(floor), T.left) + fx(fy(floor), T.right)) / 2) / T.w) * r.width;
     const ov = document.createElement("div"); ov.className = "dive"; ov.setAttribute("aria-hidden", "true");
-    const tw = tower.cloneNode(true); tw.removeAttribute("id"); tw.removeAttribute("role"); tw.removeAttribute("tabindex");
+    const tw = tower.cloneNode(true); ["id", "role", "tabindex"].forEach((k) => tw.removeAttribute(k));
     tw.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id")); tw.className = "tower dive-tw";
     Object.assign(tw.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", transformOrigin: `${fxPx}px ${fyPx}px` });
-    const pl = document.createElement("img"); pl.className = "dive-plan"; pl.alt = ""; pl.sizes = "100vw"; pl.srcset = plan3; pl.src = "img/s3-1920.webp";
-    ov.append(tw, pl); document.body.appendChild(ov);
-    const S = Math.max(9, (vw / r.width) * 7), dx = vw / 2 - (r.left + fxPx), dy = vh / 2 - (r.top + fyPx);
-    const ez = "cubic-bezier(.65,0,.35,1)";
-    tw.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${S})` }], { duration: 1300, easing: ez, fill: "forwards" });
-    tw.animate([{ opacity: 1 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { duration: 1300, fill: "forwards" });
-    const a = pl.animate([{ opacity: 0, transform: "scale(1.35)" }, { opacity: 0, transform: "scale(1.35)", offset: 0.45 }, { opacity: 1, transform: "scale(1)" }], { duration: 1650, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
-    a.finished.then(() => {
-      land();
-      requestAnimationFrame(() => {
-        const m = model.getBoundingClientRect();
-        // the full-screen plan settles into the model picture on the page, then hands over to it
-        const b = pl.animate([{ left: "0px", top: "0px", width: vw + "px", height: vh + "px" }, { left: m.left + "px", top: m.top + "px", width: m.width + "px", height: m.height + "px" }], { duration: 900, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" });
-        b.finished.then(() => ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: "forwards" }).finished).then(() => { ov.remove(); done(); });
-      });
-    });
+    // the sharp close-up of the lit floor takes over from the enlarged tower photo before it can look soft
+    const fc = document.createElement("img"); fc.className = "dive-face"; fc.alt = ""; fc.src = innerWidth * devicePixelRatio > 1920 ? "img/s2-3840.webp" : "img/s2-1920.webp";
+    ov.append(tw, fc); document.body.appendChild(ov);
+    await Promise.race([fc.decode().catch(() => {}), new Promise((k) => setTimeout(k, 1500))]);
+    const S = 4.5, dx = W / 2 - (r.left + fxPx), dy = H / 2 - (r.top + fyPx);
+    const z = tw.animate([{ transform: "translate(0,0) scale(1)" }, { transform: `translate(${dx}px,${dy}px) scale(${S})` }], { duration: 1500, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+    const z2 = fc.animate([{ opacity: 0, transform: "scale(1)" }, { opacity: 1, transform: "scale(1.2)", offset: 0.4 }, { opacity: 1, transform: "scale(1.9)" }], { duration: 1900, delay: 550, easing: "cubic-bezier(.4,0,.3,1)", fill: "both" });
+    const im = pics.find((p) => p.classList.contains("on")).querySelector("img");
+    await Promise.all([z.finished, z2.finished, Promise.race([im.decode().catch(() => {}), new Promise((k) => setTimeout(k, 4000))])]);
+    land();
+    vw.animate([{ transform: "scale(1.06)" }, { transform: "none" }], { duration: 1800, easing: "cubic-bezier(.22,.8,.24,1)" });
+    await ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1100, easing: "ease-out", fill: "forwards" }).finished;
+    ov.remove(); done();
   }
   // from the plan into the room-by-room walk (the film's room holds), through a short ink fade
   $("walk").addEventListener("click", () => {
@@ -183,7 +191,7 @@
       go(); setTimeout(() => ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, fill: "forwards" }).finished.then(() => ov.remove()), 260);
     });
   });
-  renderGroups();
+  viewLive = true; renderGroups();
 
   // live units from meridian.units (public read); the data.js copy stays if the table is not there yet
   const DB = window.DB;
