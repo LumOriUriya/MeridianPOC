@@ -1,6 +1,7 @@
-// MERIDIAN admin: Google sign-in (LumOriUriya only), edit floor groups (meridian.units), read viewing requests (meridian.leads).
+// MERIDIAN admin: Google sign-in (LumGateUriya or LumOriUriya only), edit floor groups (meridian.units), read viewing requests (meridian.leads).
 (function () {
-  const ADMIN_EMAIL = "lumoriuriya@gmail.com";
+  const ADMIN_EMAIL = "lumgateuriya@gmail.com";
+  const ADMINS = [ADMIN_EMAIL, "lumoriuriya@gmail.com"];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   if (!window.supabase) { $("loginView").hidden = false; $("loginMsg").textContent = "לא ניתן לטעון את רכיב ההתחברות. נסו לרענן."; return; }
@@ -15,7 +16,7 @@
   async function route() {
     const { data } = await sb.auth.getSession();
     const email = data.session?.user?.email?.toLowerCase();
-    if (email && email !== ADMIN_EMAIL) { await sb.auth.signOut(); $("loginMsg").textContent = `${email} לא מורשה לניהול האתר.`; return route(); }
+    if (email && !ADMINS.includes(email)) { await sb.auth.signOut(); $("loginMsg").textContent = `${email} לא מורשה לניהול האתר.`; return route(); }
     $("loginView").hidden = !!email; $("appView").hidden = !email;
     if (email) loadUnits();
   }
