@@ -1,7 +1,7 @@
 // MERIDIAN admin: Google sign-in (LumGateUriya or LumOriUriya only), edit floor groups (meridian.units), read viewing requests (meridian.leads).
 (function () {
   const ADMIN_EMAIL = "lumgateuriya@gmail.com";
-  const ADMINS = [ADMIN_EMAIL, "lumoriuriya@gmail.com"];
+  const ADMINS = [ADMIN_EMAIL];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   if (!window.supabase) { $("loginView").hidden = false; $("loginMsg").textContent = "לא ניתן לטעון את רכיב ההתחברות. נסו לרענן."; return; }
