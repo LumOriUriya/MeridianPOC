@@ -1,4 +1,4 @@
-// MERIDIAN: a fictional tower (Lumou sector demo). No real city, developer, address or phone number.
+// MERIDIAN: a fictional tower (Lumgate sector demo). No real city, developer, address or phone number.
 // "LumOU DB" (Supabase). The anon key is public by design; RLS lets anon read units and insert leads only.
 window.DB = {
   url: "https://hjlxuihsfsmnypzvrpwr.supabase.co",
